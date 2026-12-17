@@ -2,34 +2,77 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>التقارير - SAM</title>
 <link rel="stylesheet" href="../css/style.css">
 </head>
 <body>
-<div class="topbar">📊 التقارير <span>SAM</span></div>
+<div class="header"><div class="header-top"><div><h1>التقارير 📊</h1><p>SAM - تازناخت</p></div><div class="lang" onclick="location.href='../index.html'">🏠</div></div></div>
+
 <div class="container">
-<span class="back" onclick="backHome()">⬅ رجوع للرئيسية</span>
-<div class="card"><h3>💰 مبيعات اليوم</h3><div class="big" id="today">0 DH</div></div>
-<div class="card"><h3>📅 مبيعات الشهر</h3><div class="big" id="month">0 DH</div></div>
-<div class="card"><h3>👥 الكريدي اللي كيتسالك عند الكليان</h3><div class="big" id="debtC">0 DH</div></div>
-<div class="card"><h3>🚚 الدين اللي عليك للمزودين</h3><div class="big" id="debtS">0 DH</div></div>
-<div class="card"><h3>📦 عدد السلع فالمخزن</h3><div class="big" id="count">0</div></div>
+<span class="back" onclick="location.href='../index.html'">← رجع للرئيسية</span>
+
+<div class="grid2">
+<div class="card"><small>مبيعات اليوم</small><div class="num green" id="today">0 DH</div></div>
+<div class="card"><small>مبيعات الشهر</small><div class="num green" id="month">0 DH</div></div>
+<div class="card"><small>الربح ديال الشهر</small><div class="num" id="profit">0 DH</div></div>
+<div class="card"><small>عدد البيعات</small><div class="num" id="count">0</div></div>
 </div>
-<script src="../js/app.js"></script>
+
+<h3 style="margin:18px 0 10px">🧮 حاسبة الشانطي - ميزة جديدة</h3>
+<div class="card">
+<small>شحال من متر بغا يبني الكليان؟</small>
+<input id="m2" type="number" placeholder="مثال: 100 متر">
+<button class="btn" onclick="calcChantier()">حسب ليا</button>
+<div id="chantier" style="margin-top:12px"></div>
+</div>
+
+<h3 style="margin:18px 0 10px">كل المبيعات</h3>
+<div id="list"></div>
+</div>
+
+<div class="bottom">
+<div onclick="location.href='../index.html'">🏠<br>الرئيسية</div>
+<div onclick="location.href='stock.html'">📦<br>المخزون</div>
+<div onclick="location.href='clients.html'">👥<br>العملاء</div>
+<div onclick="location.href='ventes.html'">🧾<br>المبيعات</div>
+</div>
+
 <script>
-let today=new Date().toISOString().slice(0,10);
-let month=new Date().toISOString().slice(0,7);
-let tToday=sales.filter(s=>s.date===today).reduce((a,s)=>a+s.total,0);
-let tMonth=sales.filter(s=>s.date.startsWith(month)).reduce((a,s)=>a+s.total,0);
-let debtC=clients.reduce((a,c)=>a+(c.debt||0),0);
-let suppliers=JSON.parse(localStorage.getItem('sam_suppliers')||'[]');
-let debtS=suppliers.reduce((a,s)=>a+(s.debt||0),0);
-document.getElementById('today').innerText=format(tToday);
-document.getElementById('month').innerText=format(tMonth);
-document.getElementById('debtC').innerText=format(debtC);
-document.getElementById('debtS').innerText=format(debtS);
-document.getElementById('count').innerText=products.length+' سلعة';
+let sales = JSON.parse(localStorage.getItem('sam_sales')||'[]');
+let products = JSON.parse(localStorage.getItem('sam_products')||'[]');
+let today = new Date().toISOString().slice(0,10);
+let thisMonth = today.slice(0,7);
+let todaySales = sales.filter(s=>s.date===today);
+let monthSales = sales.filter(s=>s.date.slice(0,7)===thisMonth);
+document.getElementById('today').textContent = todaySales.reduce((a,s)=>a+Number(s.total),0)+' DH';
+document.getElementById('month').textContent = monthSales.reduce((a,s)=>a+Number(s.total),0)+' DH';
+document.getElementById('count').textContent = monthSales.length;
+// ربح تقريبي: 20% من المبيعات - حيت ثمن الشراء كيختلف
+let profit = monthSales.reduce((a,s)=>a+Number(s.total)*0.2,0);
+document.getElementById('profit').textContent = Math.round(profit)+' DH (تقريبي)';
+document.getElementById('list').innerHTML = sales.length ? sales.slice().reverse().map(s=>`
+<div class="prod"><div style="flex:1"><b>${s.product} x ${s.qty}</b><br><span>${s.client} - ${s.date} - ${s.type==='credit'?'كريدي':'كاش'}</span></div><b class="green">${s.total} DH</b></div>`).join('') : '<p style="text-align:center;color:#888">ما كاين تا بيعة</p>';
+
+function getPrice(name){
+  let p = products.find(x=>x.name.toLowerCase().includes(name));
+  return p ? Number(p.price) : 0;
+}
+function calcChantier(){
+  let m2 = Number(document.getElementById('m2').value||0);
+  if(m2<=0){ alert('كتب شحال من متر'); return; }
+  let ciment = Math.ceil(m2 * 0.8); // 0.8 خنشة لكل متر
+  let fer = Math.ceil(m2 * 1.2); // 1.2 كيلو لكل متر
+  let sable = Math.ceil(m2 * 0.05); // متر مكعب
+  let pC = getPrice('ciment')||85; let pF = getPrice('fer')||12; let pS = getPrice('sable')||200;
+  let total = ciment*pC + fer*pF + sable*pS;
+  document.getElementById('chantier').innerHTML = `
+  <b>لـ ${m2} متر خاصك:</b><br>
+  🧱 Ciment: ${ciment} خنشة x ${pC} DH = ${ciment*pC} DH<br>
+  🔩 Fer: ${fer} Kg x ${pF} DH = ${fer*pF} DH<br>
+  🏖️ Sable: ${sable} m3 x ${pS} DH = ${sable*pS} DH<br><br>
+  <div class="num green">المجموع: ${total} DH</div>`;
+}
 </script>
 </body>
 </html>
