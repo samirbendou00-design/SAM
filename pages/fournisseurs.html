@@ -1,59 +1,12 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>المزودين - SAM</title>
-<link rel="stylesheet" href="../css/style.css">
-</head>
-<body>
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>المزودين - SAM</title><link rel="stylesheet" href="../css/style.css"></head><body>
 <div class="header"><div class="header-top"><div><h1>المزودين 🚚</h1><p>SAM - تازناخت</p></div><div class="lang" onclick="location.href='../index.html'">🏠</div></div></div>
-
-<div class="container">
-<span class="back" onclick="location.href='../index.html'">← رجع للرئيسية</span>
-
-<h3>زيد مزود جديد</h3>
-<input id="name" placeholder="سميت المزود - مثال: شركة Ciment Atlas">
-<input id="phone" placeholder="التيليفون ديالو">
-<input id="amount" type="number" placeholder="شحال كتسالو - DH">
-<button class="btn" onclick="add()">+ زيد المزود</button>
-
-<h3 style="margin:18px 0 10px">المزودين اللي كتسالهم</h3>
-<div id="list"></div>
-</div>
-
-<div class="bottom">
-<div onclick="location.href='../index.html'">🏠<br>الرئيسية</div>
-<div onclick="location.href='stock.html'">📦<br>المخزون</div>
-<div onclick="location.href='clients.html'">👥<br>العملاء</div>
-<div onclick="location.href='ventes.html'">🧾<br>المبيعات</div>
-</div>
-
+<div class="container"><span class="back" onclick="location.href='../index.html'">← رجع للرئيسية</span><h3>زيد مزود جديد</h3><input id="name" placeholder="سميت المزود"><input id="phone" placeholder="التيليفون"><input id="amount" type="number" placeholder="شحال كتسالو - DH"><button class="btn" onclick="add()">+ زيد المزود</button><h3 style="margin:18px 0 10px">المزودين اللي كتسالهم</h3><div id="list"></div></div>
+<div class="bottom"><div onclick="location.href='../index.html'">🏠<br>الرئيسية</div><div onclick="location.href='stock.html'">📦<br>المخزون</div><div onclick="location.href='ventes.html'">🧾<br>المبيعات</div><div onclick="location.href='clients.html'">👥<br>العملاء</div><div class="active">🚚<br>المزودين</div><div onclick="location.href='rapports.html'">📊<br>التقارير</div><div onclick="location.href='parametres.html'">⚙️<br>الإعدادات</div></div>
 <script>
-let sup = JSON.parse(localStorage.getItem('sam_suppliers')||'[]');
-function save(){ localStorage.setItem('sam_suppliers', JSON.stringify(sup)); render(); }
-function add(){
-  let name=document.getElementById('name').value.trim();
-  let phone=document.getElementById('phone').value.trim();
-  let amount=Number(document.getElementById('amount').value||0);
-  if(!name){ alert('كتب سميت المزود'); return; }
-  sup.push({name, phone, amount});
-  save();
-  document.getElementById('name').value=''; document.getElementById('phone').value=''; document.getElementById('amount').value='';
-  alert('تزاد ✅');
-}
-function pay(i){
-  if(!confirm('خلصتي '+sup[i].name+' ؟')) return;
-  sup[i].amount = 0;
-  save();
-}
-function del(i){ if(confirm('تمسح؟')){ sup.splice(i,1); save(); } }
-function render(){
-  let total = sup.reduce((a,s)=>a+Number(s.amount),0);
-  document.getElementById('list').innerHTML = sup.length ? `<div class="card" style="margin-bottom:12px"><small>مجموع اللي كتسال المزودين</small><div class="num red">${total} DH</div></div>` + sup.map((s,i)=>`
-  <div class="prod"><div style="flex:1"><b>${s.name}</b><br><span>📞 ${s.phone||'-'}</span></div><b class="red">${s.amount} DH</b><br><button class="btn" style="width:auto;padding:8px 12px;margin:0" onclick="pay(${i})">خلص</button> <span onclick="del(${i})" style="color:#e11d48;cursor:pointer">🗑️</span></div>`).join('') : '<p style="text-align:center;color:#888">ما كاين تا مزود</p>';
-}
+let sup=JSON.parse(localStorage.getItem('sam_suppliers')||'[]');function save(){localStorage.setItem('sam_suppliers',JSON.stringify(sup));render();}
+function add(){let name=document.getElementById('name').value.trim();let phone=document.getElementById('phone').value.trim();let amount=Number(document.getElementById('amount').value||0);if(!name){alert('كتب سميت المزود');return;}sup.push({name,phone,amount});save();document.getElementById('name').value='';document.getElementById('phone').value='';document.getElementById('amount').value='';alert('تزاد ✅');}
+function pay(i){if(!confirm('خلصتي '+sup[i].name+' ؟'))return;sup[i].amount=0;save();}
+function del(i){if(confirm('تمسح؟')){sup.splice(i,1);save();}}
+function render(){let total=sup.reduce((a,s)=>a+Number(s.amount),0);document.getElementById('list').innerHTML=sup.length?`<div class="card" style="margin-bottom:12px"><small>مجموع اللي كتسال المزودين</small><div class="num red">${total} DH</div></div>`+sup.map((s,i)=>`<div class="prod"><div style="flex:1"><b>${s.name}</b><br><span>📞 ${s.phone||'-'}</span></div><b class="red">${s.amount} DH</b><br><button class="btn" style="width:auto;padding:8px 12px;margin:0" onclick="pay(${i})">خلص</button> <span onclick="del(${i})" style="color:#e11d48;cursor:pointer">🗑️</span></div>`).join(''):'<p style="text-align:center;color:#888">ما كاين تا مزود</p>';}
 render();
-</script>
-</body>
-</html>
+</script></body></html>
