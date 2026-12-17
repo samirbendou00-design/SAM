@@ -2,30 +2,71 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SAM - مواد البناء - تازناخت</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SAM - تازناخت</title>
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<div class="topbar">SAM <span>تازناخت</span></div>
+
+<div class="header">
+  <div class="header-top">
+    <div>
+      <h1>SAM<br>مواد البناء</h1>
+      <p>مرحبا سمير 👋 - تازناخت</p>
+    </div>
+    <div class="lang">AR</div>
+  </div>
+</div>
+
 <div class="container">
-<div class="card"><h3>💰 مبيعات اليوم</h3><div class="big" id="today">0 DH</div></div>
-<div class="grid">
-<div class="menu-item" onclick="go('pages/stock.html')">📦<b>المخزن</b></div>
-<div class="menu-item" onclick="go('pages/ventes.html')">🛒<b>المبيعات</b></div>
-<div class="menu-item" onclick="go('pages/clients.html')">👥<b>الكليان</b></div>
-<div class="menu-item" onclick="go('pages/fournisseurs.html')">🚚<b>المزودين</b></div>
-<div class="menu-item" onclick="go('pages/rapports.html')">📊<b>التقارير</b></div>
-<div class="menu-item" onclick="go('pages/parametres.html')">⚙️<b>الإعدادات</b></div>
+  <div class="search">🔍 <input id="search" placeholder="قلب على السلعة..."></div>
+
+  <div class="grid2" style="margin-top:14px">
+    <div class="card"><small>مبيعات اليوم</small><div class="num green" id="todaySales">0 DH</div><small>اليوم</small></div>
+    <div class="card"><small>الكريدي عند الكليان</small><div class="num red" id="totalCredit">0 DH</div><small>مجموع الكريدي</small></div>
+    <div class="card"><small>تنبيه المخزون</small><div class="num orange" id="lowStock">0</div><small>سلعة قربات تسالي</small></div>
+    <div class="card"><small>الأكثر مبيعا</small><div class="num" id="bestSeller" style="font-size:18px">-</div><small>هاد الشهر</small></div>
+  </div>
+
+  <h3 style="margin:18px 0 10px">المنتجات</h3>
+  <div id="products"></div>
+
+  <button class="btn" onclick="location.href='pages/stock.html'">+ زيد سلعة جديدة</button>
+  <button class="btn btn2" onclick="location.href='pages/ventes.html'">🛒 بيع دابا</button>
 </div>
-<div class="card"><h3>⚠️ تنبيه المخزون</h3><div id="alerts">كاين كلشي، ما كاين تا مشكل</div></div>
+
+<div class="bottom">
+  <div class="active">🏠<br>الرئيسية</div>
+  <div onclick="location.href='pages/stock.html'">📦<br>المخزون</div>
+  <div onclick="location.href='pages/clients.html'">👥<br>العملاء</div>
+  <div onclick="location.href='pages/ventes.html'">🧾<br>المبيعات</div>
 </div>
-<script src="js/app.js"></script>
+
 <script>
-let todayTotal = sales.filter(s=>s.date===new Date().toISOString().slice(0,10)).reduce((a,s)=>a+s.total,0);
-document.getElementById('today').innerText = format(todayTotal);
-let low = products.filter(p=>p.stock<10);
-if(low.length>0){document.getElementById('alerts').innerHTML = low.map(p=>'🔴 '+p.name+' بقى فيه غير '+p.stock).join('<br>');}
+let products = JSON.parse(localStorage.getItem('sam_products')||'[]');
+let sales = JSON.parse(localStorage.getItem('sam_sales')||'[]');
+let today = new Date().toISOString().slice(0,10);
+let todayTotal = sales.filter(s=>s.date===today).reduce((a,s)=>a+Number(s.total),0);
+document.getElementById('todaySales').textContent = todayTotal + ' DH';
+let credit = sales.filter(s=>s.type==='credit').reduce((a,s)=>a+Number(s.total),0);
+document.getElementById('totalCredit').textContent = credit + ' DH';
+document.getElementById('lowStock').textContent = products.filter(p=>Number(p.qty)<=5).length;
+let counts={}; sales.forEach(s=>{counts[s.product]= (counts[s.product]||0)+Number(s.qty)});
+let best = Object.keys(counts).sort((a,b)=>counts[b]-counts[a])[0];
+document.getElementById('bestSeller').textContent = best || '-';
+let box=document.getElementById('products');
+let q='';
+document.getElementById('search').oninput=e=>{q=e.target.value; render()};
+function render(){
+  let list=products.filter(p=>p.name.includes(q));
+  box.innerHTML = list.length ? list.map(p=>`
+  <div class="prod">
+    <img src="${p.img||'https://via.placeholder.com/62'}">
+    <div style="flex:1"><b>${p.name}</b><br><span>${p.price} DH - ${p.cat||''}</span></div>
+    <span class="stock-badge ${Number(p.qty)<=5?'stock-low':''}">${p.qty} فالمخزن</span>
+  </div>`).join('') : '<p style="text-align:center;color:#888">ما كاين تا سلعة - زيد سلعة جديدة</p>';
+}
+render();
 </script>
 </body>
 </html>
