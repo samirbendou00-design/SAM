@@ -1,77 +1,15 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>المبيعات - SAM</title>
-<link rel="stylesheet" href="../css/style.css">
-</head>
-<body>
-<div class="header"><div class="header-top"><div><h1>المبيعات 🧾</h1><p>SAM - تازناخت</p></div><div class="lang" onclick="location.href='../index.html'">🏠</div></div></div>
-
-<div class="container">
-<span class="back" onclick="location.href='../index.html'">← رجع للرئيسية</span>
-
-<h3>بيع جديد</h3>
-<select id="product"></select>
-<input id="qty" type="number" placeholder="الكمية - شحال بغا الكليان" value="1">
-<input id="client" placeholder="سميت الكليان - إلا كان كريدي">
-<select id="type">
-<option value="cash">كاش 💵</option>
-<option value="credit">كريدي � دفتر</option>
-</select>
-<div class="card" style="margin-top:12px"><small>المجموع</small><div class="num green" id="total">0 DH</div></div>
-<button class="btn" onclick="sell()">✅ أكد البيع</button>
-
-<h3 style="margin:18px 0 10px">مبيعات اليوم</h3>
-<div id="list"></div>
-</div>
-
-<div class="bottom">
-<div onclick="location.href='../index.html'">🏠<br>الرئيسية</div>
-<div onclick="location.href='stock.html'">📦<br>المخزون</div>
-<div onclick="location.href='clients.html'">👥<br>العملاء</div>
-<div class="active">🧾<br>المبيعات</div>
-</div>
-
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>المخزون - SAM</title><link rel="stylesheet" href="../css/style.css"></head><body>
+<div class="header"><div class="header-top"><div><h1>المخزون 📦</h1><p>SAM - تازناخت</p></div><div class="lang" onclick="location.href='../index.html'">🏠</div></div></div>
+<div class="container"><span class="back" onclick="location.href='../index.html'">← رجع للرئيسية</span><div id="alertBox"></div>
+<h3>زيد سلعة جديدة</h3><input id="name" placeholder="سميت السلعة - مثال: Ciment 50kg"><select id="cat"><option value="Ciment">Ciment</option><option value="Fer">Fer</option><option value="Sable">Sable</option><option value="Gravier">Gravier</option><option value="Autre">Autre</option></select><input id="buy" type="number" placeholder="ثمن الشراء"><input id="sell" type="number" placeholder="ثمن البيع"><input id="qty" type="number" placeholder="الكمية"><button class="btn" onclick="addProduct()">+ زيد السلعة</button>
+<h3 style="margin:18px 0 10px">السلع اللي فالمخزن</h3><div class="search">🔍 <input id="search" placeholder="قلب..."></div><div id="list" style="margin-top:12px"></div></div>
+<div class="bottom"><div onclick="location.href='../index.html'">🏠<br>الرئيسية</div><div class="active">📦<br>المخزون</div><div onclick="location.href='ventes.html'">🧾<br>المبيعات</div><div onclick="location.href='clients.html'">👥<br>العملاء</div><div onclick="location.href='fournisseurs.html'">🚚<br>المزودين</div><div onclick="location.href='rapports.html'">📊<br>التقارير</div><div onclick="location.href='parametres.html'">⚙️<br>الإعدادات</div></div>
 <script>
-let products = JSON.parse(localStorage.getItem('sam_products')||'[]');
-let sales = JSON.parse(localStorage.getItem('sam_sales')||'[]');
-let sel=document.getElementById('product');
-function fill(){
-  sel.innerHTML = products.length ? products.map((p,i)=>`<option value="${i}">${p.name} - ${p.price} DH - باقي: ${p.qty}</option>`).join('') : '<option value="">ما كاين تا سلعة - زيد سلعة فالمخزون</option>';
-  calc();
-}
-function calc(){
-  let i=sel.value; if(i===''||!products[i]){ document.getElementById('total').textContent='0 DH'; return; }
-  let q=Number(document.getElementById('qty').value||0);
-  document.getElementById('total').textContent = (q * Number(products[i].price)) + ' DH';
-}
-sel.onchange=calc; document.getElementById('qty').oninput=calc;
-function sell(){
-  let i=sel.value; if(i===''||!products[i]){ alert('زيد سلعة فالمخزون بعدا'); return; }
-  let q=Number(document.getElementById('qty').value||0);
-  if(q<=0){ alert('دير الكمية'); return; }
-  if(q > Number(products[i].qty)){ alert('ما كاينش هاد الكمية فالمخزن - باقي غير '+products[i].qty); return; }
-  let type=document.getElementById('type').value;
-  let client=document.getElementById('client').value.trim() || 'كليان عادي';
-  if(type==='credit' && client==='كليان عادي'){ alert('إلا كان كريدي خاصك تكتب سميت الكليان'); return; }
-  let total = q * Number(products[i].price);
-  let today = new Date().toISOString().slice(0,10);
-  sales.push({product:products[i].name, qty:q, total:total, type:type, client:client, date:today});
-  products[i].qty = Number(products[i].qty) - q;
-  localStorage.setItem('sam_sales', JSON.stringify(sales));
-  localStorage.setItem('sam_products', JSON.stringify(products));
-  alert('تباعت ✅ - المجموع: '+total+' DH\n'+(type==='credit'?'تقييدات كريدي على '+client:'خلص كاش'));
-  fill(); render();
-}
-function render(){
-  let today = new Date().toISOString().slice(0,10);
-  let list = sales.filter(s=>s.date===today);
-  document.getElementById('list').innerHTML = list.length ? list.map(s=>`
-  <div class="prod"><div style="flex:1"><b>${s.product} x ${s.qty}</b><br><span>${s.client} - ${s.type==='credit'?'كريدي � دفتر':'كاش 💵'}</span></div><b class="green">${s.total} DH</b></div>`).join('') : '<p style="text-align:center;color:#888">ما كاين تا بيعة اليوم</p>';
-}
-fill(); render();
-</script>
-</body>
-</html>
+let products=JSON.parse(localStorage.getItem('sam_products')||'[]');function save(){localStorage.setItem('sam_products',JSON.stringify(products));render();}
+function addProduct(){let name=document.getElementById('name').value.trim();let cat=document.getElementById('cat').value;let buy=document.getElementById('buy').value;let sell=document.getElementById('sell').value;let qty=document.getElementById('qty').value;if(!name||!sell||!qty){alert('عمر السمية و ثمن البيع و الكمية');return;}products.push({name,cat,buy:buy||0,price:sell,qty:Number(qty)});save();document.getElementById('name').value='';document.getElementById('buy').value='';document.getElementById('sell').value='';document.getElementById('qty').value='';alert('تزادت ✅');}
+function del(i){if(confirm('تمسح هاد السلعة؟')){products.splice(i,1);save();}}
+function changeQty(i,d){let n=Number(products[i].qty)+d;if(n<0)n=0;products[i].qty=n;save();}
+function render(){let lowLimit=Number(JSON.parse(localStorage.getItem('sam_settings')||'{}').lowLimit||5);let q=document.getElementById('search').value||'';let low=products.filter(p=>Number(p.qty)<=lowLimit);document.getElementById('alertBox').innerHTML=low.length?`<div class="alert">⚠️ ${low.length} سلعة قربات تسالي: ${low.map(p=>p.name).join(' - ')}</div>`:'';
+let list=products.filter(p=>p.name.includes(q));document.getElementById('list').innerHTML=list.length?list.map((p)=>{let i=products.indexOf(p);return `<div class="prod"><div style="flex:1"><b>${p.name}</b><br><span>${p.cat} - شراء: ${p.buy} DH - بيع: ${p.price} DH</span></div><button class="btn-small" onclick="changeQty(${i},-1)">-</button><span class="stock-badge ${Number(p.qty)<=lowLimit?'stock-low':''}">${p.qty}</span><button class="btn-small" onclick="changeQty(${i},1)">+</button><span onclick="del(${i})" style="color:#e11d48;font-weight:800;cursor:pointer">🗑️</span></div>`;}).join(''):'<p style="text-align:center;color:#888">ما كاين تا سلعة</p>';}
+document.getElementById('search').oninput=render;render();
+</script></body></html>
