@@ -2,44 +2,73 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>المخزن - SAM</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>المخزون - SAM</title>
 <link rel="stylesheet" href="../css/style.css">
 </head>
 <body>
-<div class="topbar">📦 المخزن <span>SAM</span></div>
+<div class="header"><div class="header-top"><div><h1>المخزون 📦</h1><p>SAM - تازناخت</p></div><div class="lang" onclick="location.href='../index.html'">🏠</div></div></div>
+
 <div class="container">
-<span class="back" onclick="backHome()">⬅ رجوع للرئيسية</span>
-<input id="search" placeholder="🔍 قلب على سلعة..." oninput="render()">
-<div class="card"><h3>➕ زيد سلعة جديدة</h3>
-<input id="name" placeholder="سمية السلعة - مثلا Ciment">
-<input id="price" type="number" placeholder="الثمن DH">
-<input id="stock" type="number" placeholder="شحال كاين فالمخزن">
-<button class="btn" onclick="addP()">زيد السلعة</button></div>
-<div class="card"><h3>السلع ديالك</h3><div id="list"></div></div>
+<span class="back" onclick="location.href='../index.html'">← رجع للرئيسية</span>
+
+<div id="alertBox"></div>
+
+<h3>زيد سلعة جديدة</h3>
+<input id="name" placeholder="سميت السلعة - مثال: Ciment 50kg">
+<select id="cat">
+<option value="Ciment">Ciment</option>
+<option value="Fer">Fer</option>
+<option value="Sable">Sable</option>
+<option value="Gravier">Gravier</option>
+<option value="Autre">Autre</option>
+</select>
+<input id="buy" type="number" placeholder="ثمن الشراء - شحال جاتك">
+<input id="sell" type="number" placeholder="ثمن البيع - شحال كتبيعها">
+<input id="qty" type="number" placeholder="الكمية - شحال دخل">
+<button class="btn" onclick="addProduct()">+ زيد السلعة</button>
+
+<h3 style="margin:18px 0 10px">السلع اللي فالمخزن</h3>
+<div class="search">🔍 <input id="search" placeholder="قلب..."></div>
+<div id="list" style="margin-top:12px"></div>
 </div>
-<script src="../js/app.js"></script>
+
+<div class="bottom">
+<div onclick="location.href='../index.html'">🏠<br>الرئيسية</div>
+<div class="active">📦<br>المخزون</div>
+<div onclick="location.href='clients.html'">👥<br>العملاء</div>
+<div onclick="location.href='ventes.html'">🧾<br>المبيعات</div>
+</div>
+
 <script>
+let products = JSON.parse(localStorage.getItem('sam_products')||'[]');
+function save(){ localStorage.setItem('sam_products', JSON.stringify(products)); render(); }
+function addProduct(){
+  let name=document.getElementById('name').value.trim();
+  let cat=document.getElementById('cat').value;
+  let buy=document.getElementById('buy').value;
+  let sell=document.getElementById('sell').value;
+  let qty=document.getElementById('qty').value;
+  if(!name || !sell || !qty){ alert('عمر السمية و ثمن البيع و الكمية'); return; }
+  products.push({name, cat, buy:buy||0, price:sell, qty:Number(qty), img:''});
+  save();
+  document.getElementById('name').value=''; document.getElementById('buy').value=''; document.getElementById('sell').value=''; document.getElementById('qty').value='';
+  alert('تزادت ✅');
+}
+function del(i){ if(confirm('تمسح هاد السلعة؟')){ products.splice(i,1); save(); } }
 function render(){
-let q=(document.getElementById('search').value||'').toLowerCase();
-let html='<table><tr><th>السلعة</th><th>الثمن</th><th>المخزون</th><th></th></tr>';
-products.forEach((p)=>{
-let realIndex=products.indexOf(p);
-if(!p.name.toLowerCase().includes(q)) return;
-let c=p.stock<10?'style="color:#ff6b6b;font-weight:900"':'';
-html+='<tr><td>'+p.name+'</td><td>'+format(p.price)+'</td><td '+c+'>'+p.stock+'</td><td><button onclick="delP('+realIndex+')">❌</button></td></tr>';
-});
-html+='</table>';
-document.getElementById('list').innerHTML=html;
+  let q=document.getElementById('search').value||'';
+  let low=products.filter(p=>Number(p.qty)<=5);
+  document.getElementById('alertBox').innerHTML = low.length ? `<div class="alert">⚠️ ${low.length} سلعة قربات تسالي: ${low.map(p=>p.name).join(' - ')}</div>` : '';
+  let list=products.filter(p=>p.name.includes(q));
+  document.getElementById('list').innerHTML = list.length ? list.map((p,i)=>`
+  <div class="prod">
+    <div style="flex:1"><b>${p.name}</b><br><span>${p.cat} - شراء: ${p.buy} DH - بيع: ${p.price} DH</span></div>
+    <span class="stock-badge ${Number(p.qty)<=5?'stock-low':''}">${p.qty}</span>
+    <span onclick="del(${products.indexOf(p)})" style="color:#e11d48;font-weight:800;cursor:pointer">🗑️</span>
+  </div>`).join('') : '<p style="text-align:center;color:#888">ما كاين تا سلعة</p>';
 }
-function addP(){
-let n=document.getElementById('name').value.trim(), pr=+document.getElementById('price').value, st=+document.getElementById('stock').value;
-if(!n||!pr||pr<=0){alert('عمر السمية و الثمن مزيان');return;}
-if(st<0) st=0;
-products.push({name:n,price:pr,stock:st}); saveAll(); render();
-document.getElementById('name').value='';document.getElementById('price').value='';document.getElementById('stock').value='';
-}
-function delP(i){if(confirm('واش متأكد تمسح هاد السلعة؟')){products.splice(i,1);saveAll();render();}}
+document.getElementById('search').oninput=render;
 render();
 </script>
 </body>
