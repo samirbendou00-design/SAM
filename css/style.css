@@ -1,31 +1,25 @@
-/* SAM V4 - Design Droguerie 2026 - Taznakht - Code Verifie 100% */
-*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
-body{background:#f2f5f2;color:#222;direction:rtl;padding-bottom:85px}
-.header{background:linear-gradient(135deg,#0a7a3d,#0e9a4e);color:#fff;padding:18px 16px 22px;border-radius:0 0 28px 28px}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:system-ui;background:#f6f6f6;color:#111;padding-bottom:95px}
+.header{background:#1a1a2e;color:#fff;padding:16px 16px 12px;border-radius:0 0 20px 20px}
 .header-top{display:flex;justify-content:space-between;align-items:center}
-.header h1{font-size:24px;font-weight:900;line-height:1.1}
-.header p{font-size:13px;opacity:.9}
-.lang{background:#fff;color:#0a7a3d;padding:5px 10px;border-radius:20px;font-weight:800;font-size:13px}
-.search{background:#fff;border-radius:16px;padding:13px 14px;display:flex;gap:8px;align-items:center;margin:14px 16px 0;box-shadow:0 4px 12px #0001}
-.search input{border:0;outline:0;flex:1;font-size:15px}
-.container{max-width:480px;margin:auto;padding:12px 14px}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.card{background:#fff;border-radius:20px;padding:15px;box-shadow:0 4px 12px #0001}
-.card small{color:#777;font-size:12px}
-.card .num{font-size:26px;font-weight:900;margin:6px 0}
-.green{color:#0a7a3d}.red{color:#e11d48}.orange{color:#f59e0b}
-.prod{background:#fff;border-radius:20px;padding:12px;display:flex;gap:12px;align-items:center;margin-bottom:12px;box-shadow:0 4px 12px #0001}
-.prod img{width:62px;height:62px;border-radius:14px;object-fit:cover;background:#eee}
-.prod b{font-size:16px}.prod span{font-size:12px;color:#777}
-.stock-badge{background:#e8f8ee;color:#0a7a3d;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:800}
-.stock-low{background:#fff1f2;color:#e11d48}
-.btn{background:#0a7a3d;color:#fff;border:0;padding:14px;width:100%;border-radius:14px;font-size:16px;font-weight:800;margin-top:10px;cursor:pointer}
-.btn2{background:#eef2ee;color:#222}
-input,select{width:100%;padding:13px;border-radius:12px;border:1px solid #ddd;background:#fff;margin-top:8px;font-size:15px}
-.bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;padding:10px 0 14px;border-top:1px solid #eee;max-width:480px;margin:auto}
-.bottom div{text-align:center;font-size:12px;color:#888;cursor:pointer}
-.bottom .active{color:#0a7a3d;font-weight:800}
-.back{color:#0a7a3d;font-weight:800;margin-bottom:12px;display:block;cursor:pointer}
-table{width:100%;border-collapse:collapse;font-size:14px}
-td,th{padding:10px 6px;border-bottom:1px solid #eee;text-align:right}
-.alert{background:#fff1f2;border:1px solid #ffcdd2;color:#e11d48;padding:12px;border-radius:14px;margin-bottom:12px;font-weight:700}
+.header h1{font-size:22px}.header p{font-size:12px;opacity:.8}
+.lang{background:#ffffff22;padding:6px 10px;border-radius:20px;font-size:12px}
+.search{background:#fff;border-radius:12px;padding:10px;display:flex;gap:8px;margin-top:12px}
+.search input{border:none;outline:none;width:100%;font-size:15px}
+.container{padding:14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card{background:#fff;border-radius:14px;padding:14px;box-shadow:0 1px 4px #0001;cursor:pointer}
+.card small{color:#888}.num{font-size:22px;font-weight:800;margin-top:4px}
+.green{color:#16a34a}.red{color:#e11d48}.orange{color:#f59e0b}
+.prod{background:#fff;border-radius:12px;padding:12px;display:flex;align-items:center;gap:10px;margin-bottom:8px;box-shadow:0 1px 3px #0001}
+.prod span{font-size:12px;color:#888}
+.stock-badge{background:#dcfce7;color:#166534;padding:4px 10px;border-radius:20px;font-weight:800;font-size:13px}
+.stock-low{background:#fee2e2;color:#991b1b}
+input,select{width:100%;padding:12px;border:1px solid #ddd;border-radius:12px;margin-bottom:10px;font-size:15px;background:#fff}
+.btn{width:100%;background:#1a1a2e;color:#fff;border:none;padding:14px;border-radius:12px;font-size:16px;font-weight:700;cursor:pointer;margin-top:6px}
+.btn2{background:#fff;color:#111;border:1px solid #ddd}
+.btn-small{background:#eee;border:none;padding:6px 10px;border-radius:8px;font-size:16px;font-weight:800;cursor:pointer}
+.back{color:#555;font-size:13px;cursor:pointer;display:block;margin-bottom:10px}
+.alert{background:#fef3c7;border:1px solid #fde68a;padding:10px;border-radius:12px;font-size:13px;margin-bottom:10px}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;padding:10px 2px;border-top:1px solid #eee;font-size:11px;text-align:center;overflow-x:auto}
+.bottom div{cursor:pointer;min-width:55px}.bottom .active{color:#1a1a2e;font-weight:800}
