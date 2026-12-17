@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>المزودين - SAM</title>
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<div class="topbar">🚚 المزودين <span>SAM</span></div>
+<div class="container">
+<span class="back" onclick="backHome()">⬅ رجوع للرئيسية</span>
+<div class="card"><h3>➕ زيد مزود جديد</h3>
+<input id="name" placeholder="سمية المزود">
+<input id="phone" placeholder="التيليفون">
+<input id="product" placeholder="شنو كيجيب ليك؟">
+<input id="debt" type="number" placeholder="شحال كيتسالك؟ DH - إلا خلصتيه دير 0">
+<button class="btn" onclick="addF()">زيد المزود</button></div>
+<div class="card"><h3>المزودين ديالك</h3><div id="list"></div></div>
+</div>
+<script src="../js/app.js"></script>
+<script>
+let suppliers = JSON.parse(localStorage.getItem('sam_suppliers')||'[]');
+function saveS(){localStorage.setItem('sam_suppliers',JSON.stringify(suppliers));}
+function render(){
+if(suppliers.length===0){document.getElementById('list').innerHTML='ما كاين تا مزود باقي';return;}
+let total=suppliers.reduce((a,s)=>a+(s.debt||0),0);
+let html='<table><tr><th>المزود</th><th>السلعة</th><th>كيتسالك</th><th></th></tr>';
+suppliers.forEach((s,i)=>{
+let st=s.debt>0?'style="color:#ff6b6b;font-weight:900"':'';
+html+='<tr><td>'+s.name+'<br><small>'+(s.phone||'')+'</small></td><td>'+(s.product||'-')+'</td><td '+st+'>'+format(s.debt||0)+'</td><td><button onclick="payS('+i+')">خلص ✅</button> <button onclick="delF('+i+')">❌</button></td></tr>';
+});
+html+='</table><p style="margin-top:10px">المجموع اللي كتسال المزودين: <b style="color:#ff6b00">'+format(total)+'</b></p>';
+document.getElementById('list').innerHTML=html;
+}
+function addF(){
+let n=document.getElementById('name').value.trim(), ph=document.getElementById('phone').value.trim(), pr=document.getElementById('product').value.trim(), db=+document.getElementById('debt').value||0;
+if(!n){alert('كتب سمية المزود');return;}
+if(db<0) db=0;
+suppliers.push({name:n,phone:ph,product:pr,debt:db}); saveS(); render();
+document.getElementById('name').value='';document.getElementById('phone').value='';document.getElementById('product').value='';document.getElementById('debt').value='';
+}
+function payS(i){
+let amt=+prompt('شحال خلصتي '+suppliers[i].name+' ؟');
+if(!amt||amt<=0) return;
+suppliers[i].debt=Math.max(0,suppliers[i].debt-amt); saveS(); render(); alert('مزيان، بقى كتسالو '+format(suppliers[i].debt));
+}
+function delF(i){if(confirm('تمسح هاد المزود؟')){suppliers.splice(i,1);saveS();render();}}
+render();
+</script>
+</body>
+</html>
