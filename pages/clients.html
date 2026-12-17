@@ -1,57 +1,10 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>العملاء - SAM</title>
-<link rel="stylesheet" href="../css/style.css">
-</head>
-<body>
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>العملاء - SAM</title><link rel="stylesheet" href="../css/style.css"></head><body>
 <div class="header"><div class="header-top"><div><h1>العملاء 👥</h1><p>SAM - تازناخت</p></div><div class="lang" onclick="location.href='../index.html'">🏠</div></div></div>
-
-<div class="container">
-<span class="back" onclick="location.href='../index.html'">← رجع للرئيسية</span>
-
-<div class="card"><small>مجموع الكريدي عند الكليان</small><div class="num red" id="totalCredit">0 DH</div></div>
-
-<h3 style="margin:18px 0 10px">شكون كيتسالك؟</h3>
-<div id="list"></div>
-</div>
-
-<div class="bottom">
-<div onclick="location.href='../index.html'">🏠<br>الرئيسية</div>
-<div onclick="location.href='stock.html'">📦<br>المخزون</div>
-<div class="active">👥<br>العملاء</div>
-<div onclick="location.href='ventes.html'">🧾<br>المبيعات</div>
-</div>
-
+<div class="container"><span class="back" onclick="location.href='../index.html'">← رجع للرئيسية</span><div class="card"><small>مجموع الكريدي عند الكليان</small><div class="num red" id="totalCredit">0 DH</div></div><h3 style="margin:18px 0 10px">شكون كيتسالك؟</h3><div id="list"></div></div>
+<div class="bottom"><div onclick="location.href='../index.html'">🏠<br>الرئيسية</div><div onclick="location.href='stock.html'">📦<br>المخزون</div><div onclick="location.href='ventes.html'">🧾<br>المبيعات</div><div class="active">👥<br>العملاء</div><div onclick="location.href='fournisseurs.html'">🚚<br>المزودين</div><div onclick="location.href='rapports.html'">📊<br>التقارير</div><div onclick="location.href='parametres.html'">⚙️<br>الإعدادات</div></div>
 <script>
-let sales = JSON.parse(localStorage.getItem('sam_sales')||'[]');
-function render(){
-  let groups={};
-  sales.forEach(s=>{
-    if(s.type==='credit' && !s.paid){
-      groups[s.client] = (groups[s.client]||0) + Number(s.total);
-    }
-  });
-  let total = Object.values(groups).reduce((a,b)=>a+b,0);
-  document.getElementById('totalCredit').textContent = total + ' DH';
-  let names = Object.keys(groups);
-  document.getElementById('list').innerHTML = names.length ? names.map(name=>`
-  <div class="prod">
-    <div style="flex:1"><b>${name}</b><br><span>كيتسالك</span></div>
-    <b class="red">${groups[name]} DH</b><br>
-    <button class="btn" style="width:auto;padding:8px 14px;margin:0" onclick="pay('${name}')">خلص ✅</button>
-  </div>`).join('') : '<p style="text-align:center;color:#888">ما كاين تا واحد كيتسالك - كلشي خلص ✅</p>';
-}
-function pay(name){
-  if(!confirm(name+' خلصك '+ '؟ - غادي نحيدو من الكريدي')) return;
-  sales.forEach(s=>{ if(s.client===name && s.type==='credit') s.paid=true; });
-  localStorage.setItem('sam_sales', JSON.stringify(sales));
-  render();
-  alert(name+' خلص ✅ - الله يرحم الوالدين');
-}
+let sales=JSON.parse(localStorage.getItem('sam_sales')||'[]');
+function render(){let groups={};sales.forEach(s=>{if(s.type==='credit'&&!s.paid){groups[s.client]=(groups[s.client]||0)+Number(s.total);}});let total=Object.values(groups).reduce((a,b)=>a+b,0);document.getElementById('totalCredit').textContent=total+' DH';let names=Object.keys(groups);document.getElementById('list').innerHTML=names.length?names.map((name,idx)=>`<div class="prod"><div style="flex:1"><b>${name}</b><br><span>كيتسالك</span></div><b class="red">${groups[name]} DH</b><br><button class="btn" style="width:auto;padding:8px 14px;margin:0" onclick="pay(${idx})">خلص ✅</button></div>`).join(''):'<p style="text-align:center;color:#888">ما كاين تا واحد كيتسالك ✅</p>';window._names=names;}
+function pay(idx){let name=window._names[idx];if(!confirm(name+' خلصك؟'))return;sales.forEach(s=>{if(s.client===name&&s.type==='credit')s.paid=true;});localStorage.setItem('sam_sales',JSON.stringify(sales));render();alert(name+' خلص ✅');}
 render();
-</script>
-</body>
-</html>
+</script></body></html>
