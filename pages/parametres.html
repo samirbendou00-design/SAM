@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الإعدادات - SAM</title>
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<div class="topbar">⚙️ الإعدادات <span>SAM</span></div>
+<div class="container">
+<span class="back" onclick="backHome()">⬅ رجوع للرئيسية</span>
+<div class="card"><h3>🏪 معلومات المحل</h3><p><b>SAM - مواد البناء - تازناخت</b><br>التيليفون: 06 XX XX XX XX</p></div>
+<div class="card"><h3>💾 نسخة احتياطية</h3><p>حفظ كلشي ديالك فالتيليفون</p><button class="btn" onclick="exportData()">تحميل النسخة</button></div>
+<div class="card"><h3>⚠️ مسح كلشي</h3><p>حذاري، هادي كتمسح كلشي</p><button class="btn btn2" onclick="resetAll()">مسح كل البيانات</button></div>
+</div>
+<script src="../js/app.js"></script>
+<script>
+function exportData(){
+let data={products,clients,sales,suppliers:JSON.parse(localStorage.getItem('sam_suppliers')||'[]')};
+let blob=new Blob([JSON.stringify(data)],{type:'application/json'});
+let a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='SAM-backup.json'; a.click();
+}
+function resetAll(){if(confirm('واش متأكد بغيتي تمسح كلشي؟')){localStorage.clear();location.reload();}}
+</script>
+</body>
+</html>
