@@ -23,17 +23,20 @@
 function render(){
 let q=(document.getElementById('search').value||'').toLowerCase();
 let html='<table><tr><th>السلعة</th><th>الثمن</th><th>المخزون</th><th></th></tr>';
-products.filter(p=>p.name.toLowerCase().includes(q)).forEach((p,i)=>{
+products.forEach((p)=>{
+let realIndex=products.indexOf(p);
+if(!p.name.toLowerCase().includes(q)) return;
 let c=p.stock<10?'style="color:#ff6b6b;font-weight:900"':'';
-html+='<tr><td>'+p.name+'</td><td>'+format(p.price)+'</td><td '+c+'>'+p.stock+'</td><td><button onclick="delP('+i+')">❌</button></td></tr>';
+html+='<tr><td>'+p.name+'</td><td>'+format(p.price)+'</td><td '+c+'>'+p.stock+'</td><td><button onclick="delP('+realIndex+')">❌</button></td></tr>';
 });
 html+='</table>';
 document.getElementById('list').innerHTML=html;
 }
 function addP(){
-let n=document.getElementById('name').value, pr=+document.getElementById('price').value, st=+document.getElementById('stock').value;
-if(!n||!pr){alert('عمر السمية و الثمن');return;}
-products.push({name:n,price:pr,stock:st||0}); saveAll(); render();
+let n=document.getElementById('name').value.trim(), pr=+document.getElementById('price').value, st=+document.getElementById('stock').value;
+if(!n||!pr||pr<=0){alert('عمر السمية و الثمن مزيان');return;}
+if(st<0) st=0;
+products.push({name:n,price:pr,stock:st}); saveAll(); render();
 document.getElementById('name').value='';document.getElementById('price').value='';document.getElementById('stock').value='';
 }
 function delP(i){if(confirm('واش متأكد تمسح هاد السلعة؟')){products.splice(i,1);saveAll();render();}}
