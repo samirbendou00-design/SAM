@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>المخزن - SAM</title>
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<div class="topbar">📦 المخزن <span>SAM</span></div>
+<div class="container">
+<span class="back" onclick="backHome()">⬅ رجوع للرئيسية</span>
+<input id="search" placeholder="🔍 قلب على سلعة..." oninput="render()">
+<div class="card"><h3>➕ زيد سلعة جديدة</h3>
+<input id="name" placeholder="سمية السلعة - مثلا Ciment">
+<input id="price" type="number" placeholder="الثمن DH">
+<input id="stock" type="number" placeholder="شحال كاين فالمخزن">
+<button class="btn" onclick="addP()">زيد السلعة</button></div>
+<div class="card"><h3>السلع ديالك</h3><div id="list"></div></div>
+</div>
+<script src="../js/app.js"></script>
+<script>
+function render(){
+let q=(document.getElementById('search').value||'').toLowerCase();
+let html='<table><tr><th>السلعة</th><th>الثمن</th><th>المخزون</th><th></th></tr>';
+products.filter(p=>p.name.toLowerCase().includes(q)).forEach((p,i)=>{
+let c=p.stock<10?'style="color:#ff6b6b;font-weight:900"':'';
+html+='<tr><td>'+p.name+'</td><td>'+format(p.price)+'</td><td '+c+'>'+p.stock+'</td><td><button onclick="delP('+i+')">❌</button></td></tr>';
+});
+html+='</table>';
+document.getElementById('list').innerHTML=html;
+}
+function addP(){
+let n=document.getElementById('name').value, pr=+document.getElementById('price').value, st=+document.getElementById('stock').value;
+if(!n||!pr){alert('عمر السمية و الثمن');return;}
+products.push({name:n,price:pr,stock:st||0}); saveAll(); render();
+document.getElementById('name').value='';document.getElementById('price').value='';document.getElementById('stock').value='';
+}
+function delP(i){if(confirm('واش متأكد تمسح هاد السلعة؟')){products.splice(i,1);saveAll();render();}}
+render();
+</script>
+</body>
+</html>
