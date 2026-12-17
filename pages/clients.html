@@ -2,43 +2,54 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>الكليان - SAM</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>العملاء - SAM</title>
 <link rel="stylesheet" href="../css/style.css">
 </head>
 <body>
-<div class="topbar">👥 الكليان <span>SAM</span></div>
+<div class="header"><div class="header-top"><div><h1>العملاء 👥</h1><p>SAM - تازناخت</p></div><div class="lang" onclick="location.href='../index.html'">🏠</div></div></div>
+
 <div class="container">
-<span class="back" onclick="backHome()">⬅ رجوع للرئيسية</span>
-<div class="card"><h3>➕ زيد كليان جديد</h3>
-<input id="name" placeholder="سمية الكليان">
-<input id="phone" placeholder="التيليفون - مثلا 06...">
-<button class="btn" onclick="addC()">زيد الكليان</button></div>
-<div class="card"><h3>الكليان و الكريدي</h3><div id="list"></div></div>
+<span class="back" onclick="location.href='../index.html'">← رجع للرئيسية</span>
+
+<div class="card"><small>مجموع الكريدي عند الكليان</small><div class="num red" id="totalCredit">0 DH</div></div>
+
+<h3 style="margin:18px 0 10px">شكون كيتسالك؟</h3>
+<div id="list"></div>
 </div>
-<script src="../js/app.js"></script>
+
+<div class="bottom">
+<div onclick="location.href='../index.html'">🏠<br>الرئيسية</div>
+<div onclick="location.href='stock.html'">📦<br>المخزون</div>
+<div class="active">👥<br>العملاء</div>
+<div onclick="location.href='ventes.html'">🧾<br>المبيعات</div>
+</div>
+
 <script>
+let sales = JSON.parse(localStorage.getItem('sam_sales')||'[]');
 function render(){
-if(clients.length===0){document.getElementById('list').innerHTML='ما كاين تا كليان باقي';return;}
-let html='<table><tr><th>الكليان</th><th>التيليفون</th><th>كيتسال</th><th></th></tr>';
-clients.forEach((c,i)=>{
-let debtStyle=c.debt>0?'style="color:#ff6b6b;font-weight:900"':'';
-html+='<tr><td>'+c.name+'</td><td>'+(c.phone||'-')+'</td><td '+debtStyle+'>'+format(c.debt||0)+'</td><td><button onclick="payDebt('+i+')">خلص ✅</button></td></tr>';
-});
-html+='</table><p style="margin-top:10px">المجموع اللي كيتسالك: <b style="color:#ff6b00">'+format(clients.reduce((a,c)=>a+(c.debt||0),0))+'</b></p>';
-document.getElementById('list').innerHTML=html;
+  let groups={};
+  sales.forEach(s=>{
+    if(s.type==='credit' && !s.paid){
+      groups[s.client] = (groups[s.client]||0) + Number(s.total);
+    }
+  });
+  let total = Object.values(groups).reduce((a,b)=>a+b,0);
+  document.getElementById('totalCredit').textContent = total + ' DH';
+  let names = Object.keys(groups);
+  document.getElementById('list').innerHTML = names.length ? names.map(name=>`
+  <div class="prod">
+    <div style="flex:1"><b>${name}</b><br><span>كيتسالك</span></div>
+    <b class="red">${groups[name]} DH</b><br>
+    <button class="btn" style="width:auto;padding:8px 14px;margin:0" onclick="pay('${name}')">خلص ✅</button>
+  </div>`).join('') : '<p style="text-align:center;color:#888">ما كاين تا واحد كيتسالك - كلشي خلص ✅</p>';
 }
-function addC(){
-let n=document.getElementById('name').value.trim(), ph=document.getElementById('phone').value.trim();
-if(!n){alert('كتب سمية الكليان');return;}
-if(clients.find(c=>c.name===n)){alert('هاد الكليان كاين دجا');return;}
-clients.push({name:n,phone:ph,debt:0}); saveAll(); render();
-document.getElementById('name').value='';document.getElementById('phone').value='';
-}
-function payDebt(i){
-let amt=+prompt('شحال خلصك '+clients[i].name+' ؟');
-if(!amt||amt<=0) return;
-clients[i].debt=Math.max(0,clients[i].debt-amt); saveAll(); render(); alert('مزيان، بقى كيتسالو '+format(clients[i].debt));
+function pay(name){
+  if(!confirm(name+' خلصك '+ '؟ - غادي نحيدو من الكريدي')) return;
+  sales.forEach(s=>{ if(s.client===name && s.type==='credit') s.paid=true; });
+  localStorage.setItem('sam_sales', JSON.stringify(sales));
+  render();
+  alert(name+' خلص ✅ - الله يرحم الوالدين');
 }
 render();
 </script>
