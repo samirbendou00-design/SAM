@@ -3,40 +3,43 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>المبيعات - SAM</title>
+<title>المخزن - SAM</title>
 <link rel="stylesheet" href="../css/style.css">
 </head>
 <body>
-<div class="topbar">🛒 المبيعات <span>SAM</span></div>
+<div class="topbar">📦 المخزن <span>SAM</span></div>
 <div class="container">
 <span class="back" onclick="backHome()">⬅ رجوع للرئيسية</span>
-<div class="card"><h3>بيع جديد</h3>
-<select id="prod"></select>
-<input id="qty" type="number" value="1" placeholder="الكمية">
-<input id="client" placeholder="سمية الكليان - ختياري">
-<select id="pay"><option value="cash">خلص كاش 💵</option><option value="credit">كريدي � دفتر</option></select>
-<button class="btn" onclick="sell()">✅ أكد البيع</button></div>
-<div class="card"><h3>مبيعات اليوم</h3><div id="list"></div></div>
+<input id="search" placeholder="🔍 قلب على سلعة..." oninput="render()">
+<div class="card"><h3>➕ زيد سلعة جديدة</h3>
+<input id="name" placeholder="سمية السلعة - مثلا Ciment">
+<input id="price" type="number" placeholder="الثمن DH">
+<input id="stock" type="number" placeholder="شحال كاين فالمخزن">
+<button class="btn" onclick="addP()">زيد السلعة</button></div>
+<div class="card"><h3>السلع ديالك</h3><div id="list"></div></div>
 </div>
 <script src="../js/app.js"></script>
 <script>
-let sel=document.getElementById('prod');
-products.forEach((p,i)=>{sel.innerHTML+='<option value="'+i+'">'+p.name+' - '+format(p.price)+' - بقى: '+p.stock+'</option>'});
-function sell(){
-let i=+sel.value, q=+document.getElementById('qty').value||1;
-let c=document.getElementById('client').value||'كليان عادي';
-let pay=document.getElementById('pay').value;
-if(products[i].stock<q){alert('ما كاينش هاد الكمية فالمخزن! بقى غير '+products[i].stock);return;}
-let total=products[i].price*q;
-products[i].stock-=q;
-sales.push({product:products[i].name,qty:q,total:total,client:c,pay:pay,date:new Date().toISOString().slice(0,10)});
-if(pay==='credit'){let cl=clients.find(x=>x.name===c); if(cl) cl.debt+=total; else clients.push({name:c,phone:'',debt:total});}
-saveAll(); alert('تم البيع: '+format(total)); location.reload();
-}
 function render(){
-let today=sales.filter(s=>s.date===new Date().toISOString().slice(0,10));
-document.getElementById('list').innerHTML=today.length?today.map(s=>s.product+' x'+s.qty+' - '+format(s.total)+' - '+s.client+' - '+(s.pay==='cash'?'كاش':'كريدي')).join('<br>'):'ما بعتي والو اليوم باقي';
+let q=(document.getElementById('search').value||'').toLowerCase();
+let html='<table><tr><th>السلعة</th><th>الثمن</th><th>المخزون</th><th></th></tr>';
+products.forEach((p)=>{
+let realIndex=products.indexOf(p);
+if(!p.name.toLowerCase().includes(q)) return;
+let c=p.stock<10?'style="color:#ff6b6b;font-weight:900"':'';
+html+='<tr><td>'+p.name+'</td><td>'+format(p.price)+'</td><td '+c+'>'+p.stock+'</td><td><button onclick="delP('+realIndex+')">❌</button></td></tr>';
+});
+html+='</table>';
+document.getElementById('list').innerHTML=html;
 }
+function addP(){
+let n=document.getElementById('name').value.trim(), pr=+document.getElementById('price').value, st=+document.getElementById('stock').value;
+if(!n||!pr||pr<=0){alert('عمر السمية و الثمن مزيان');return;}
+if(st<0) st=0;
+products.push({name:n,price:pr,stock:st}); saveAll(); render();
+document.getElementById('name').value='';document.getElementById('price').value='';document.getElementById('stock').value='';
+}
+function delP(i){if(confirm('واش متأكد تمسح هاد السلعة؟')){products.splice(i,1);saveAll();render();}}
 render();
 </script>
 </body>
