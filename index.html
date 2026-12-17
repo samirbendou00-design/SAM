@@ -1,72 +1,11 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SAM - تازناخت</title>
-<link rel="stylesheet" href="css/style.css">
-</head>
-<body>
-
-<div class="header">
-  <div class="header-top">
-    <div>
-      <h1>SAM<br>مواد البناء</h1>
-      <p>مرحبا سمير 👋 - تازناخت</p>
-    </div>
-    <div class="lang">AR</div>
-  </div>
-</div>
-
-<div class="container">
-  <div class="search">🔍 <input id="search" placeholder="قلب على السلعة..."></div>
-
-  <div class="grid2" style="margin-top:14px">
-    <div class="card"><small>مبيعات اليوم</small><div class="num green" id="todaySales">0 DH</div><small>اليوم</small></div>
-    <div class="card"><small>الكريدي عند الكليان</small><div class="num red" id="totalCredit">0 DH</div><small>مجموع الكريدي</small></div>
-    <div class="card"><small>تنبيه المخزون</small><div class="num orange" id="lowStock">0</div><small>سلعة قربات تسالي</small></div>
-    <div class="card"><small>الأكثر مبيعا</small><div class="num" id="bestSeller" style="font-size:18px">-</div><small>هاد الشهر</small></div>
-  </div>
-
-  <h3 style="margin:18px 0 10px">المنتجات</h3>
-  <div id="products"></div>
-
-  <button class="btn" onclick="location.href='pages/stock.html'">+ زيد سلعة جديدة</button>
-  <button class="btn btn2" onclick="location.href='pages/ventes.html'">🛒 بيع دابا</button>
-</div>
-
-<div class="bottom">
-  <div class="active">🏠<br>الرئيسية</div>
-  <div onclick="location.href='pages/stock.html'">📦<br>المخزون</div>
-  <div onclick="location.href='pages/clients.html'">👥<br>العملاء</div>
-  <div onclick="location.href='pages/ventes.html'">🧾<br>المبيعات</div>
-</div>
-
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>SAM - تازناخت</title><link rel="stylesheet" href="css/style.css"></head><body>
+<div class="header"><div class="header-top"><div><h1>SAM 🛠️</h1><p>تازناخت - مواد البناء</p></div><div class="lang">🇲🇦 عربي</div></div><div class="search">🔍 <input id="search" placeholder="قلب على Ciment, Fer..."></div></div>
+<div class="container"><div class="grid2"><div class="card"><small>مبيعات اليوم</small><div class="num green" id="today">0 DH</div></div><div class="card"><small>الكريدي عند الكليان</small><div class="num red" id="credit">0 DH</div></div><div class="card"><small>سلعة قرات</small><div class="num orange" id="low">0</div></div><div class="card"><small>عدد السلع</small><div class="num" id="count">0</div></div></div>
+<div class="grid2" style="margin-top:12px"><div class="card" onclick="location.href='pages/stock.html'"><div>📦</div><b>المخزون</b><br><small>زيد سلعة</small></div><div class="card" onclick="location.href='pages/ventes.html'"><div>🧾</div><b>المبيعات</b><br><small>بيع + قلب على بيعة قديمة</small></div><div class="card" onclick="location.href='pages/clients.html'"><div>👥</div><b>العملاء</b><br><small>شكون كيتسالك</small></div><div class="card" onclick="location.href='pages/fournisseurs.html'"><div>🚚</div><b>المزودين</b><br><small>شحال كتسالهم</small></div><div class="card" onclick="location.href='pages/rapports.html'"><div>📊</div><b>التقارير</b><br><small>الربح + الحاسبة</small></div><div class="card" onclick="location.href='pages/parametres.html'"><div>⚙️</div><b>الإعدادات</b><br><small>سميتك + النسخة</small></div></div>
+<h3 style="margin:16px 0 10px">السلع</h3><div id="list"></div></div>
+<div class="bottom"><div class="active">🏠<br>الرئيسية</div><div onclick="location.href='pages/stock.html'">📦<br>المخزون</div><div onclick="location.href='pages/ventes.html'">🧾<br>المبيعات</div><div onclick="location.href='pages/clients.html'">👥<br>العملاء</div><div onclick="location.href='pages/fournisseurs.html'">🚚<br>المزودين</div><div onclick="location.href='pages/rapports.html'">📊<br>التقارير</div><div onclick="location.href='pages/parametres.html'">⚙️<br>الإعدادات</div></div>
 <script>
-let products = JSON.parse(localStorage.getItem('sam_products')||'[]');
-let sales = JSON.parse(localStorage.getItem('sam_sales')||'[]');
-let today = new Date().toISOString().slice(0,10);
-let todayTotal = sales.filter(s=>s.date===today).reduce((a,s)=>a+Number(s.total),0);
-document.getElementById('todaySales').textContent = todayTotal + ' DH';
-let credit = sales.filter(s=>s.type==='credit').reduce((a,s)=>a+Number(s.total),0);
-document.getElementById('totalCredit').textContent = credit + ' DH';
-document.getElementById('lowStock').textContent = products.filter(p=>Number(p.qty)<=5).length;
-let counts={}; sales.forEach(s=>{counts[s.product]= (counts[s.product]||0)+Number(s.qty)});
-let best = Object.keys(counts).sort((a,b)=>counts[b]-counts[a])[0];
-document.getElementById('bestSeller').textContent = best || '-';
-let box=document.getElementById('products');
-let q='';
-document.getElementById('search').oninput=e=>{q=e.target.value; render()};
-function render(){
-  let list=products.filter(p=>p.name.includes(q));
-  box.innerHTML = list.length ? list.map(p=>`
-  <div class="prod">
-    <img src="${p.img||'https://via.placeholder.com/62'}">
-    <div style="flex:1"><b>${p.name}</b><br><span>${p.price} DH - ${p.cat||''}</span></div>
-    <span class="stock-badge ${Number(p.qty)<=5?'stock-low':''}">${p.qty} فالمخزن</span>
-  </div>`).join('') : '<p style="text-align:center;color:#888">ما كاين تا سلعة - زيد سلعة جديدة</p>';
-}
-render();
-</script>
-</body>
-</html>
+let products=JSON.parse(localStorage.getItem('sam_products')||'[]');let sales=JSON.parse(localStorage.getItem('sam_sales')||'[]');
+function render(){let lowLimit=Number(JSON.parse(localStorage.getItem('sam_settings')||'{}').lowLimit||5);let today=new Date().toISOString().slice(0,10);let ts=sales.filter(s=>s.date===today);let credit=sales.filter(s=>s.type==='credit'&&!s.paid).reduce((a,s)=>a+Number(s.total),0);document.getElementById('today').textContent=ts.reduce((a,s)=>a+Number(s.total),0)+' DH';document.getElementById('credit').textContent=credit+' DH';document.getElementById('low').textContent=products.filter(p=>Number(p.qty)<=lowLimit).length;document.getElementById('count').textContent=products.length;let q=document.getElementById('search').value||'';let list=products.filter(p=>p.name.includes(q));document.getElementById('list').innerHTML=list.length?list.map(p=>`<div class="prod"><div style="flex:1"><b>${p.name}</b><br><span>${p.cat} - ${p.price} DH</span></div><span class="stock-badge ${Number(p.qty)<=lowLimit?'stock-low':''}">${p.qty}</span></div>`).join(''):'<p style="text-align:center;color:#888">ما كاين تا سلعة - دخل للمخزون و زيد</p>';}
+document.getElementById('search').oninput=render;render();
+</script></body></html>
