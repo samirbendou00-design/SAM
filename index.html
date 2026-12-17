@@ -1,209 +1,31 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SAM - مواد البناء - تازناخت - V2.2 نهائي</title>
-<style>
-*{box-sizing:border-box;font-family:system-ui,Tahoma}body{margin:0;background:#eef2ee;padding-bottom:85px}
-header{background:#0f7a4a;color:#fff;padding:12px;position:sticky;top:0;z-index:10}
-header h1{margin:0;font-size:21px}header p{margin:2px 0;font-size:12px;opacity:.9}
-.top{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.top button{background:#fff;color:#0f7a4a;border:0;padding:7px 11px;border-radius:20px;font-weight:800}
-.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px}.card{background:#fff;border-radius:14px;padding:12px}.card b{font-size:18px;color:#0f7a4a}.card span{font-size:12px;color:#666;display:block}
-.alert{background:#fff3cd;border:1px solid #ffdf7e;border-radius:12px;padding:10px;margin:0 10px 10px;font-size:13px}.alert.green{background:#d4edda;border-color:#a3d9b1}.alert.blue{background:#d1ecf1;border-color:#bee5eb}.alert.red{background:#fde8e8;border-color:#f5c6cb}
-section{background:#fff;margin:10px;border-radius:14px;padding:12px}h3{margin:8px 0;font-size:16px}
-input,select{width:100%;padding:11px;margin:5px 0;border:1px solid #ddd;border-radius:9px;font-size:14px}
-.btn{background:#0f7a4a;color:#fff;border:0;padding:12px;border-radius:9px;width:100%;font-weight:800;font-size:15px}.btn2{background:#222;color:#fff;border:0;padding:8px 10px;border-radius:8px}
-table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:8px;border-bottom:1px solid #eee;text-align:right}.small{font-size:12px;color:#666}.tag{display:inline-block;background:#e8f5ee;color:#0f7a4a;padding:2px 8px;border-radius:20px;font-size:11px}.tag.red{background:#fde8e8;color:#c00}
-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;border-top:1px solid #ddd}nav button{flex:1;padding:12px;border:0;background:#fff;font-weight:800;font-size:12px}nav button.on{color:#0f7a4a;border-top:3px solid #0f7a4a}.hidden{display:none}
-@media print{nav,header .top,.no-print{display:none!important}body{padding:0}section{margin:0}}
-</style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SAM - مواد البناء - تازناخت</title>
+<link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<header>
-<h1>مواد البناء - SAM</h1>
-<p>تازناخت - Taznakht | <span id="shopPhone"></span> | V2.2 نهائي ✅</p>
-<div class="top no-print">
-<button onclick="setLang('ar')">العربية</button><button onclick="setLang('fr')">Français</button>
-<button onclick="exportCSV()">📤 Excel</button><button onclick="backup()">💾 Sauvegarde</button>
-<button onclick="document.getElementById('importFile').click()">📥 Restaurer</button>
-<input type="file" id="importFile" hidden onchange="restore(event)">
-<button onclick="closeDay()">🌙 إغلاق النهار</button>
-<button onclick="printReport()">🖨️ طبع تقرير الشهر</button>
+<div class="topbar">SAM <span>تازناخت</span></div>
+<div class="container">
+<div class="card"><h3>💰 مبيعات اليوم</h3><div class="big" id="today">0 DH</div></div>
+<div class="grid">
+<div class="menu-item" onclick="go('pages/stock.html')">📦<b>المخزن</b></div>
+<div class="menu-item" onclick="go('pages/ventes.html')">🛒<b>المبيعات</b></div>
+<div class="menu-item" onclick="go('pages/clients.html')">👥<b>الكليان</b></div>
+<div class="menu-item" onclick="go('pages/fournisseurs.html')">🚚<b>المزودين</b></div>
+<div class="menu-item" onclick="go('pages/rapports.html')">📊<b>التقارير</b></div>
+<div class="menu-item" onclick="go('pages/parametres.html')">⚙️<b>الإعدادات</b></div>
 </div>
-</header>
-
-<div id="backupAlert" class="alert red hidden no-print">⚠️ فاتت 7 أيام بلا Sauvegarde - دير نسخة احتياطية دابا! <button class="btn2" onclick="backup()">دير Sauvegarde دابا</button></div>
-
-<div class="cards">
-<div class="card"><b id="statSales">0 DH</b><span>مبيعات اليوم</span></div>
-<div class="card"><b id="statProfit">0 DH</b><span>الربح الصافي</span></div>
-<div class="card"><b id="statCredit">0 DH</b><span>الكريدي عند الناس</span></div>
-<div class="card"><b id="statCaisse">0 DH</b><span>الصندوق اليوم</span></div>
-<div class="card"><b id="statMonth">0 DH</b><span>مبيعات هاد الشهر</span></div>
-<div class="card"><b id="statMonthProfit">0 DH</b><span>ربح هاد الشهر</span></div>
-<div class="card"><b id="statExp">0 DH</b><span>مصاريف اليوم</span></div>
-<div class="card"><b id="statSup">0 DH</b><span>مسال المزودين</span></div>
+<div class="card"><h3>⚠️ تنبيه المخزون</h3><div id="alerts">كاين كلشي، ما كاين تا مشكل</div></div>
 </div>
-
-<div class="alert" id="alertBest">🔥 ...</div>
-<div class="alert" id="alertLow">⚠️ ...</div>
-<div class="alert green" id="alertSlow">🐢 ...</div>
-<div class="alert blue" id="alertDate">📅 ...</div>
-
-<section id="page-home">
-<h3>🛒 بيع جديد</h3>
-<label>التاريخ - Date</label><input id="saleDate" type="date">
-<select id="saleProd"></select>
-<select id="saleType"><option value="detail">بيع بالتقسيط - Détail</option><option value="gros">بيع بالجملة - Gros</option></select>
-<input id="saleQty" type="number" value="1" placeholder="الكمية">
-<input id="saleClient" placeholder="اسم العميل">
-<input id="salePaid" type="number" placeholder="شحال خلص">
-<button class="btn" onclick="doSale()">سجل البيع ✅ - الحساب أوتوماتيك</button>
-<p class="small">المجموع = الكمية × الثمن | الباقي = المجموع - شحال خلص | الربح = الكمية × (بيع - شراء)</p>
-
-<h3>🔍 قلب بالمبيعات بالتاريخ</h3>
-<label>قلب على نهار معين</label><input id="filterDate" type="date" onchange="render()">
-<div id="filterTotal" class="alert blue" style="margin:8px 0 0 0"></div>
-<button class="btn2" onclick="document.getElementById('filterDate').value='';render()">شوف كلشي</button>
-<h3>🧾 المبيعات</h3><div id="salesList"></div>
-<h3>👥 الكليان و الكريدي</h3><div id="clientsList"></div>
-</section>
-
-<section id="page-stock" class="hidden">
-<h3>📦 المخزون - تازناخت</h3>
-<input id="search" placeholder="قلب على سلعة..." oninput="render()">
-<select id="filterCat" onchange="render()"><option value="">كلشي</option><option>مواد البناء</option><option>دروكري</option></select>
-<table><thead><tr><th>السلعة</th><th>جملة / تقسيط</th><th>الستوك</th><th></th></tr></thead><tbody id="prodList"></tbody></table>
-<h3>➕ زيد سلعة جديدة</h3>
-<input id="nName" placeholder="اسم السلعة"><select id="nCat"><option>مواد البناء</option><option>دروكري</option></select>
-<input id="nUnit" placeholder="الوحدة"><input id="nBuy" type="number" placeholder="ثمن الشراء">
-<input id="nGros" type="number" placeholder="ثمن الجملة"><input id="nDetail" type="number" placeholder="ثمن التقسيط">
-<input id="nStock" type="number" placeholder="الكمية"><input id="nDate" type="date">
-<button class="btn" onclick="addProd()">حفظ</button>
-</section>
-
-<section id="page-exp" class="hidden">
-<h3>💸 المصاريف</h3>
-<input id="eDate" type="date"><input id="eName" placeholder="السمية - الكرا، الضو، الماء، مازوط...">
-<input id="eAmount" type="number" placeholder="شحال تصرف">
-<select id="eType"><option value="fixe">ثابت كل شهر</option><option value="once">مرة وحدة</option></select>
-<button class="btn" onclick="addExp()">زيد مصروف</button><div id="expList" style="margin-top:10px"></div>
-<h3>🏭 المزودين</h3>
-<input id="sName" placeholder="سمية المزود"><input id="sAmount" type="number" placeholder="شحال مسالو"><input id="sDate" type="date">
-<button class="btn" onclick="addSup()">زيد مزود</button><div id="supList" style="margin-top:10px"></div>
-</section>
-
-<section id="page-settings" class="hidden">
-<h3>⚙️ إعدادات</h3><p>مواد البناء - SAM - تازناخت</p>
-<label>رقم الهاتف - تقدر تبدلو، و الفاكتورة القديمة كتبقى بالنمرة القديمة ✅</label>
-<input id="setPhone" placeholder="دير النمرة هنا"><button class="btn" onclick="savePhone()">حفظ النمرة</button>
-</section>
-
-<nav class="no-print">
-<button id="nav-home" class="on" onclick="show('home')">🏠 الرئيسية</button>
-<button id="nav-stock" onclick="show('stock')">📦 المخزون</button>
-<button id="nav-exp" onclick="show('exp')">💸 مصاريف</button>
-<button id="nav-settings" onclick="show('settings')">⚙️ إعدادات</button>
-</nav>
-
+<script src="js/app.js"></script>
 <script>
-let D=JSON.parse(localStorage.getItem('SAM_V22')||'null');
-if(!D){D={phone:'',lastBackup:Date.now(),products:[
-{n:'سيما CPJ 45',c:'مواد البناء',u:'كيس 50kg',buy:75,gros:78,detail:82,stock:120,sold:0,date:new Date().toISOString().slice(0,10)},
-{n:'سيما CPJ 35',c:'مواد البناء',u:'كيس',buy:70,gros:74,detail:78,stock:80,sold:0,date:new Date().toISOString().slice(0,10)},
-{n:'حديد T8',c:'مواد البناء',u:'كيلو',buy:9.5,gros:10,detail:10.5,stock:500,sold:0,date:new Date().toISOString().slice(0,10)},
-{n:'حديد T10',c:'مواد البناء',u:'كيلو',buy:9.5,gros:10,detail:10.5,stock:400,sold:0,date:new Date().toISOString().slice(0,10)},
-{n:'حديد T12',c:'مواد البناء',u:'كيلو',buy:9.2,gros:9.8,detail:10.2,stock:300,sold:0,date:new Date().toISOString().slice(0,10)},
-{n:'بريك 15',c:'مواد البناء',u:'وحدة',buy:3.5,gros:4,detail:4.5,stock:800,sold:0,date:new Date().toISOString().slice(0,10)},
-{n:'بريك 20',c:'مواد البناء',u:'وحدة',buy:4.5,gros:5,detail:5.5,stock:600,sold:0,date:new Date().toISOString().slice(0,10)},
-{n:'أگلو 15',c:'مواد البناء',u:'وحدة',buy:6.5,gros:7,detail:7.5,stock:400,sold:0,date:new Date().toISOString().slice(0,10)},
-{n:'أگلو 20',c:'مواد البناء',u:'وحدة',buy:7.5,gros:8,detail:8.5,stock:300,sold:0,date:new Date().toISOString().slice(0,10)},
-{n:'رملة',c:'مواد البناء',u:'م³',buy:180,gros:200,detail:220,stock:20,sold:0,date:new Date().toISOString().slice(0,10)},
-{n:'كياس',c:'مواد البناء',u:'م³',buy:220,gros:240,detail:260,stock:15,sold:0,date:new Date().toISOString().slice(0,10)},
-{n:'جبص',c:'مواد البناء',u:'كيس',buy:35,gros:40,detail:45,stock:50,sold:0,date:new Date().toISOString().slice(0,10)},
-{n:'صباغة فينيل 20L',c:'دروكري',u:'سطل',buy:350,gros:380,detail:420,stock:15,sold:0,date:new Date().toISOString().slice(0,10)},
-{n:'صباغة أكريليك 20L',c:'دروكري',u:'سطل',buy:550,gros:600,detail:650,stock:10,sold:0,date:new Date().toISOString().slice(0,10)},
-{n:'صباغة زيتية 5L',c:'دروكري',u:'سطل',buy:180,gros:200,detail:230,stock:12,sold:0,date:new Date().toISOString().slice(0,10)},
-{n:'أندوي',c:'دروكري',u:'سطل',buy:120,gros:140,detail:160,stock:20,sold:0,date:new Date().toISOString().slice(0,10)},
-{n:'رولو صباغة',c:'دروكري',u:'وحدة',buy:25,gros:30,detail:35,stock:40,sold:0,date:new Date().toISOString().slice(0,10)},
-{n:'بانسو',c:'دروكري',u:'وحدة',buy:15,gros:20,detail:25,stock:60,sold:0,date:new Date().toISOString().slice(0,10)},
-{n:'تيو PPR',c:'دروكري',u:'متر',buy:18,gros:22,detail:26,stock:100,sold:0,date:new Date().toISOString().slice(0,10)},
-{n:'روبيني',c:'دروكري',u:'وحدة',buy:45,gros:55,detail:65,stock:25,sold:0,date:new Date().toISOString().slice(0,10)},
-{n:'سيليكون',c:'دروكري',u:'وحدة',buy:30,gros:38,detail:45,stock:30,sold:0,date:new Date().toISOString().slice(0,10)},
-{n:'لامبة LED',c:'دروكري',u:'وحدة',buy:20,gros:27,detail:32,stock:80,sold:0,date:new Date().toISOString().slice(0,10)},
-{n:'كابل 1.5',c:'دروكري',u:'متر',buy:4,gros:5,detail:6,stock:200,sold:0,date:new Date().toISOString().slice(0,10)}
-],sales:[],clients:{},expenses:[],suppliers:[]};save();}
-function save(){localStorage.setItem('SAM_V22',JSON.stringify(D));render();}
-function show(p){['home','stock','exp','settings'].forEach(x=>{document.getElementById('page-'+x).classList.toggle('hidden',x!==p);document.getElementById('nav-'+x).classList.toggle('on',x===p);});}
-function setLang(l){document.documentElement.dir=l==='ar'?'rtl':'ltr';}
-function editPhone(){let v=prompt('دير النمرة',D.phone||'');if(v!==null){D.phone=v;save();}}
-function savePhone(){D.phone=setPhone.value;save();alert('تحفظات ✅');}
-function addProd(){let p={n:nName.value,c:nCat.value,u:nUnit.value||'وحدة',buy:+nBuy.value||0,gros:+nGros.value||0,detail:+nDetail.value||0,stock:+nStock.value||0,sold:0,date:nDate.value||new Date().toISOString().slice(0,10)};if(!p.n)return alert('دخل السمية');D.products.push(p);save();alert('تزادت ✅');}
-function doSale(){
-let i=+saleProd.value,q=+saleQty.value||1,paid=+salePaid.value||0,type=saleType.value,date=saleDate.value||new Date().toISOString().slice(0,10);
-let pr=D.products[i];if(!pr)return;
-if(pr.stock<=0)return alert('❌ سالا الستوك ديال '+pr.n+' - زيد الستوك عاد بيع');
-if(pr.stock<q)return alert('الستوك ما كافيش - بقا غير '+pr.stock);
-let price=type==='gros'?pr.gros:pr.detail;let total=q*price;let rest=total-paid;let profit=q*(price-pr.buy);
-pr.stock-=q;pr.sold+=q;let client=saleClient.value.trim()||'زبون عابر';
-if(rest>0)D.clients[client]=(D.clients[client]||0)+rest;
-D.sales.unshift({date,prod:pr.n,q,total,paid,rest,client,profit,type,phoneAtSale:D.phone||''});
-save();alert('تباعت ✅ المجموع: '+total+' DH - بقا: '+rest+' DH - الربح: '+profit+' DH - 📅 '+date);
-}
-function payClient(name){let a=prompt('شحال خلص؟ - '+name);if(a){D.clients[name]-=+a;if(D.clients[name]<=0)delete D.clients[name];save();}}
-function editPrice(i){let p=D.products[i];let g=prompt('ثمن الجملة',p.gros);let d=prompt('ثمن التقسيط',p.detail);if(g)p.gros=+g;if(d)p.detail=+d;save();}
-function addStock(i){let v=prompt('شحال دخل؟',10);if(v){D.products[i].stock+=+v;D.products[i].date=new Date().toISOString().slice(0,10);save();}}
-function delProd(i){if(confirm('تمسح؟')){D.products.splice(i,1);save();}}
-function addExp(){if(!eName.value)return alert('دخل السمية');D.expenses.unshift({date:eDate.value||new Date().toISOString().slice(0,10),name:eName.value,amount:+eAmount.value||0,type:eType.value});save();}
-function addSup(){if(!sName.value)return;D.suppliers.unshift({name:sName.value,amount:+sAmount.value||0,date:sDate.value||new Date().toISOString().slice(0,10)});save();}
-function paySup(i){let a=prompt('شحال خلصتي المزود؟');if(a){D.suppliers[i].amount-=+a;if(D.suppliers[i].amount<=0)D.suppliers.splice(i,1);save();}}
-function closeDay(){let today=new Date().toISOString().slice(0,10);let s=D.sales.filter(x=>x.date===today).reduce((a,x)=>a+x.total,0);let pr=D.sales.filter(x=>x.date===today).reduce((a,x)=>a+x.profit,0);let e=D.expenses.filter(x=>x.date===today).reduce((a,x)=>a+x.amount,0);alert('🌙 إغلاق النهار - '+today+'\nمواد البناء SAM - تازناخت\nمبيعات: '+s+' DH\nربح خام: '+pr+' DH\nمصاريف: '+e+' DH\nربح صافي: '+(pr-e)+' DH');}
-function printInvoiceByIndex(i){
-let s=D.sales[i];if(!s)return;
-let w=window.open('','','width=600,height=600');
-w.document.write(`<h2>مواد البناء - SAM - تازناخت</h2><p>📞 ${s.phoneAtSale||D.phone} - 📅 ${s.date}</p><hr><p>العميل: ${s.client}</p><p>السلعة: ${s.prod} x${s.q}</p><p>النوع: ${s.type==='gros'?'جملة':'تقسيط'}</p><p>المجموع: ${s.total} DH</p><p>خلص: ${s.paid} DH</p><p>بقا عليه: ${s.rest} DH</p><hr><p>شكرا - Merci</p>`);
-w.document.close();w.print();
-}
-function printReport(){
-let now=new Date();let m=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
-let ms=D.sales.filter(s=>s.date.startsWith(m));let me=D.expenses.filter(e=>e.date.startsWith(m));
-let tot=ms.reduce((a,s)=>a+s.total,0);let prof=ms.reduce((a,s)=>a+s.profit,0);let exp=me.reduce((a,e)=>a+e.amount,0);
-let w=window.open('','','width=700,height=700');
-w.document.write(`<h2>تقرير الشهر - ${m} - مواد البناء SAM - تازناخت</h2><p>مبيعات الشهر: ${tot} DH</p><p>ربح خام: ${prof} DH</p><p>مصاريف الشهر: ${exp} DH</p><p>ربح صافي: ${prof-exp} DH</p><p>عدد المبيعات: ${ms.length}</p><hr><h3>المصاريف:</h3>${me.map(e=>`<p>${e.date} - ${e.name} - ${e.amount} DH</p>`).join('')}`);
-w.document.close();w.print();
-}
-function exportCSV(){let csv='SAM Taznakht\nDate,Produit,Qty,Total,Paye,Reste,Client,Type\n'+D.sales.map(s=>[s.date,s.prod,s.q,s.total,s.paid,s.rest,s.client,s.type].join(',')).join('\n');let b=new Blob([csv],{type:'text/csv'});let a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='SAM-Taznakht.csv';a.click();}
-function backup(){D.lastBackup=Date.now();let b=new Blob([JSON.stringify(D)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='SAM-Taznakht-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();save();alert('تمت Sauvegarde ✅');}
-function restore(e){let f=e.target.files[0];let r=new FileReader();r.onload=()=>{D=JSON.parse(r.result);save();alert('رجعات ✅');};r.readAsText(f);}
-function render(){
-let today=new Date().toISOString().slice(0,10);let month=today.slice(0,7);
-if(saleDate && !saleDate.value) saleDate.value=today; if(eDate && !eDate.value) eDate.value=today; if(sDate && !sDate.value) sDate.value=today; if(nDate && !nDate.value) nDate.value=today;
-let todaySales=D.sales.filter(s=>s.date===today).reduce((a,s)=>a+s.total,0);
-let todayExp=D.expenses.filter(s=>s.date===today).reduce((a,s)=>a+s.amount,0);
-let monthSales=D.sales.filter(s=>s.date.startsWith(month)).reduce((a,s)=>a+s.total,0);
-let monthProfit=D.sales.filter(s=>s.date.startsWith(month)).reduce((a,s)=>a+s.profit,0)-D.expenses.filter(e=>e.date.startsWith(month)).reduce((a,e)=>a+e.amount,0);
-let gross=D.sales.reduce((a,s)=>a+s.profit,0);let totalExp=D.expenses.reduce((a,s)=>a+s.amount,0);let net=gross-totalExp;
-let credit=Object.values(D.clients).reduce((a,b)=>a+b,0);let supTotal=D.suppliers.reduce((a,s)=>a+s.amount,0);
-statSales.textContent=todaySales+' DH';statProfit.textContent=net+' DH';statCredit.textContent=credit+' DH';statCaisse.textContent=(todaySales-todayExp)+' DH';statMonth.textContent=monthSales+' DH';statMonthProfit.textContent=monthProfit+' DH';statExp.textContent=todayExp+' DH';statSup.textContent=supTotal+' DH';
-if(shopPhone) shopPhone.innerHTML=D.phone?('📞 '+D.phone+' <span onclick="editPhone()" style="font-size:11px;text-decoration:underline;cursor:pointer">بدل</span>'):'📞 <span onclick="editPhone()" style="text-decoration:underline;cursor:pointer">دير النمرة هنا</span>';
-if(setPhone) setPhone.value=D.phone||'';
-let daysSince=(Date.now()-(D.lastBackup||Date.now()))/(1000*60*60*24);
-if(backupAlert) backupAlert.classList.toggle('hidden',daysSince<7);
-let sorted=[...D.products].sort((a,b)=>b.sold-a.sold);let best=sorted[0];let slow=sorted[sorted.length-1];let low=D.products.filter(p=>p.stock<10);
-alertBest.textContent=best?`🔥 الأكثر مبيعا: ${best.n} - ${best.sold} تباعت`:'';alertLow.textContent=low.length?`⚠️ قربات تسالي: ${low.map(p=>p.n).join(' ، ')}`:`✅ الستوك مزيان`;alertSlow.textContent=slow?`🐢 الواقفة: ${slow.n}`:'';alertDate.textContent=`📅 اليوم: ${today} - تازناخت - كلشي بالتاريخ`;
-let q=search?search.value.toLowerCase():'';let fc=filterCat?filterCat.value:'';
-prodList.innerHTML=D.products.filter(p=>(!fc||p.c===fc)&&p.n.toLowerCase().includes(q)).map(p=>{let real=D.products.indexOf(p);return `<tr><td><b>${p.n}</b><br><span class="small">${p.c} - ${p.u} - دخلت: ${p.date}</span>${p.stock<=0?' <span class="tag red">سالا ❌</span>':''}</td><td><b>جملة ${p.gros} DH</b><br><b>تقسيط ${p.detail} DH</b><br><span class="small">شراء ${p.buy}</span><br><button class="btn2" onclick="editPrice(${real})">بدل الثمن ✏️</button></td><td>${p.stock} ${p.stock<10&&p.stock>0?'<span class="tag red">قريب يسالي</span>':''}<br><button class="btn2" onclick="addStock(${real})">+ ستوك</button></td><td><button class="btn2" style="background:#c00" onclick="delProd(${real})">X</button></td></tr>`}).join('');
-saleProd.innerHTML=D.products.map((p,i)=>`<option value="${i}">${p.n} - جملة ${p.gros} / تقسيط ${p.detail} - ستوك ${p.stock} ${p.stock<=0?'(سالا ❌)':''}</option>`).join('');
-clientsList.innerHTML=Object.entries(D.clients).map(([k,v])=>`<p><b>${k}</b> - بقا عليه <b style="color:red">${v} DH</b> <button class="btn2" onclick="payClient('${k}')">خلص ✅</button></p>`).join('')||'حتى واحد ما مسال ✅';
-let fd=filterDate?filterDate.value:'';
-let filtered=D.sales.filter(s=>!fd||s.date===fd);
-let fTotal=filtered.reduce((a,s)=>a+s.total,0);let fProfit=filtered.reduce((a,s)=>a+s.profit,0);
-if(filterTotal) filterTotal.textContent=fd?`📅 مبيعات ${fd}: ${fTotal} DH - الربح: ${fProfit} DH - عدد المبيعات: ${filtered.length}`:`مجموع كل المبيعات: ${fTotal} DH - الربح: ${fProfit} DH`;
-salesList.innerHTML=filtered.slice(0,50).map(s=>{let idx=D.sales.indexOf(s);return `<p><b>${s.prod}</b> x${s.q} = ${s.total} DH - ${s.type==='gros'?'جملة':'تقسيط'} - خلص ${s.paid} - بقا ${s.rest} - ${s.client} - 📅 ${s.date} <button class="btn2" onclick="printInvoiceByIndex(${idx})">🖨️ طبع فاكتورة</button></p>`}).join('')||'لا مبيعات فهاد التاريخ';
-expList.innerHTML=D.expenses.map(e=>`<p>📅 ${e.date} - <b>${e.name}</b> - ${e.amount} DH - ${e.type==='fixe'?'ثابت':'مرة وحدة'}</p>`).join('')||'لا مصاريف';
-supList.innerHTML=D.suppliers.map((s,i)=>`<p><b>${s.name}</b> - مسالو ${s.amount} DH - 📅 ${s.date} <button class="btn2" onclick="paySup(${i})">خلصتو ✅</button></p>`).join('')||'لا مزودين';
-}
-render();
+let todayTotal = sales.filter(s=>s.date===new Date().toISOString().slice(0,10)).reduce((a,s)=>a+s.total,0);
+document.getElementById('today').innerText = format(todayTotal);
+let low = products.filter(p=>p.stock<10);
+if(low.length>0){document.getElementById('alerts').innerHTML = low.map(p=>'🔴 '+p.name+' بقى فيه غير '+p.stock).join('<br>');}
 </script>
 </body>
 </html>
