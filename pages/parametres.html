@@ -1,106 +1,16 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>الإعدادات - SAM</title>
-<link rel="stylesheet" href="../css/style.css">
-</head>
-<body>
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>الإعدادات - SAM</title><link rel="stylesheet" href="../css/style.css"></head><body>
 <div class="header"><div class="header-top"><div><h1>الإعدادات ⚙️</h1><p>SAM - تازناخت</p></div><div class="lang" onclick="location.href='../index.html'">🏠</div></div></div>
-
-<div class="container">
-<span class="back" onclick="location.href='../index.html'">← رجع للرئيسية</span>
-
-<h3>معلومات المحل</h3>
-<input id="shopName" placeholder="سميت المحل - مثال: SAM">
-<input id="ownerName" placeholder="سميتك - مثال: سمير">
-<input id="city" placeholder="المدينة - مثال: تازناخت">
-<input id="phone" placeholder="التيليفون ديالك">
-<button class="btn" onclick="saveShop()">💾 حفظ المعلومات</button>
-
-<h3 style="margin:20px 0 10px">تنبيه المخزون</h3>
-<div class="card">
-<small>إمتى يبان ليك التنبيه؟ إلا بقات الكمية قل من:</small>
-<select id="lowLimit">
-<option value="3">3</option>
-<option value="5" selected>5</option>
-<option value="10">10</option>
-<option value="20">20</option>
-</select>
-<button class="btn" onclick="saveLimit()">حفظ التنبيه</button>
-</div>
-
-<h3 style="margin:20px 0 10px">النسخة الاحتياطية - Backup</h3>
-<div class="card">
-<p style="font-size:14px">إلا بغيتي تحفظ كلشي فبلاصة أخرى، ولا ترجعو من بعد</p>
-<button class="btn" onclick="exportData()">📥 تحميل نسخة - Export</button>
-<button class="btn btn2" onclick="document.getElementById('file').click()">📤 رجع نسخة - Import</button>
-<input type="file" id="file" style="display:none" accept=".json" onchange="importData(event)">
-</div>
-
-<h3 style="margin:20px 0 10px">خطر ⚠️</h3>
-<div class="card">
-<p style="font-size:14px;color:#e11d48">هاد الزر كيمسح كلشي - السلعة، المبيعات، الكليان - ما تديرش إلا إلا بغيتي تبدا من جديد</p>
-<button class="btn" style="background:#e11d48" onclick="resetAll()">🗑️ مسح كلشي و بدا من جديد</button>
-</div>
-
-<div style="text-align:center;color:#888;margin:20px 0">SAM V4 - تازناخت - 2026</div>
-</div>
-
-<div class="bottom">
-<div onclick="location.href='../index.html'">🏠<br>الرئيسية</div>
-<div onclick="location.href='stock.html'">📦<br>المخزون</div>
-<div onclick="location.href='clients.html'">👥<br>العملاء</div>
-<div onclick="location.href='ventes.html'">🧾<br>المبيعات</div>
-</div>
-
+<div class="container"><span class="back" onclick="location.href='../index.html'">← رجع للرئيسية</span>
+<h3>معلومات المحل</h3><input id="shopName" placeholder="سميت المحل - SAM"><input id="ownerName" placeholder="سميتك"><input id="city" placeholder="المدينة - تازناخت"><input id="phone" placeholder="التيليفون"><button class="btn" onclick="saveShop()">💾 حفظ المعلومات</button>
+<h3 style="margin:20px 0 10px">تنبيه المخزون</h3><div class="card"><small>التنبيه يبان إلا بقات قل من:</small><select id="lowLimit"><option value="3">3</option><option value="5" selected>5</option><option value="10">10</option><option value="20">20</option></select><button class="btn" onclick="saveLimit()">حفظ التنبيه</button></div>
+<h3 style="margin:20px 0 10px">النسخة الاحتياطية</h3><div class="card"><button class="btn" onclick="exportData()">📥 تحميل نسخة - Export</button><button class="btn btn2" onclick="document.getElementById('file').click()">📤 رجع نسخة - Import</button><input type="file" id="file" style="display:none" accept=".json" onchange="importData(event)"></div>
+<h3 style="margin:20px 0 10px">خطر ⚠️</h3><div class="card"><p style="font-size:14px;color:#e11d48">كيمسح كلشي - ما تديرش إلا بغيتي تبدا من جديد</p><button class="btn" style="background:#e11d48" onclick="resetAll()">🗑️ مسح كلشي</button></div><div style="text-align:center;color:#888;margin:20px 0">SAM V4 - تازناخت - 2026</div></div>
+<div class="bottom"><div onclick="location.href='../index.html'">🏠<br>الرئيسية</div><div onclick="location.href='stock.html'">📦<br>المخزون</div><div onclick="location.href='ventes.html'">🧾<br>المبيعات</div><div onclick="location.href='clients.html'">👥<br>العملاء</div><div onclick="location.href='fournisseurs.html'">🚚<br>المزودين</div><div onclick="location.href='rapports.html'">📊<br>التقارير</div><div class="active">⚙️<br>الإعدادات</div></div>
 <script>
-let settings = JSON.parse(localStorage.getItem('sam_settings')||'{}');
-document.getElementById('shopName').value = settings.shopName || 'SAM';
-document.getElementById('ownerName').value = settings.ownerName || 'سمير';
-document.getElementById('city').value = settings.city || 'تازناخت';
-document.getElementById('phone').value = settings.phone || '';
-document.getElementById('lowLimit').value = settings.lowLimit || '5';
-function saveShop(){
-  settings.shopName = document.getElementById('shopName').value;
-  settings.ownerName = document.getElementById('ownerName').value;
-  settings.city = document.getElementById('city').value;
-  settings.phone = document.getElementById('phone').value;
-  localStorage.setItem('sam_settings', JSON.stringify(settings));
-  alert('تحفظ ✅');
-}
-function saveLimit(){
-  settings.lowLimit = document.getElementById('lowLimit').value;
-  localStorage.setItem('sam_settings', JSON.stringify(settings));
-  alert('تحفظ ✅ - دابا التنبيه غادي يبان إلا بقات قل من '+settings.lowLimit);
-}
-function exportData(){
-  let data = {};
-  ['sam_products','sam_sales','sam_suppliers','sam_settings'].forEach(k=>{ data[k]=localStorage.getItem(k); });
-  let blob = new Blob([JSON.stringify(data)], {type:'application/json'});
-  let a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='SAM-backup-'+new Date().toISOString().slice(0,10)+'.json'; a.click();
-  alert('تحملات النسخة ✅');
-}
-function importData(e){
-  let file=e.target.files[0]; if(!file) return;
-  let reader=new FileReader();
-  reader.onload=function(){
-    try{
-      let data=JSON.parse(reader.result);
-      Object.keys(data).forEach(k=>{ if(data[k]) localStorage.setItem(k,data[k]); });
-      alert('رجعات النسخة ✅ - رجع للرئيسية');
-    }catch(err){ alert('هاد الملف ما خدامش'); }
-  };
-  reader.readAsText(file);
-}
-function resetAll(){
-  if(!confirm('متأكد؟ غادي يتمسح كلشي!')) return;
-  if(!confirm('تأكيد أخير - غادي يتمسح كلشي بصح؟')) return;
-  ['sam_products','sam_sales','sam_suppliers','sam_settings'].forEach(k=>localStorage.removeItem(k));
-  alert('تمسح كلشي - بدا من جديد ✅');
-  location.href='../index.html';
-}
-</script>
-</body>
-</html>
+let settings=JSON.parse(localStorage.getItem('sam_settings')||'{}');document.getElementById('shopName').value=settings.shopName||'SAM';document.getElementById('ownerName').value=settings.ownerName||'سمير';document.getElementById('city').value=settings.city||'تازناخت';document.getElementById('phone').value=settings.phone||'';document.getElementById('lowLimit').value=settings.lowLimit||'5';
+function saveShop(){settings.shopName=document.getElementById('shopName').value;settings.ownerName=document.getElementById('ownerName').value;settings.city=document.getElementById('city').value;settings.phone=document.getElementById('phone').value;localStorage.setItem('sam_settings',JSON.stringify(settings));alert('تحفظ ✅');}
+function saveLimit(){settings.lowLimit=document.getElementById('lowLimit').value;localStorage.setItem('sam_settings',JSON.stringify(settings));alert('تحفظ ✅');}
+function exportData(){let data={};['sam_products','sam_sales','sam_suppliers','sam_settings'].forEach(k=>{data[k]=localStorage.getItem(k);});let blob=new Blob([JSON.stringify(data)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='SAM-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();alert('تحملات النسخة ✅');}
+function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=function(){try{let d=JSON.parse(r.result);Object.keys(d).forEach(k=>{if(d[k])localStorage.setItem(k,d[k]);});alert('رجعات النسخة ✅');}catch(err){alert('هاد الملف ما خدامش');}};r.readAsText(f);}
+function resetAll(){if(!confirm('متأكد؟ غادي يتمسح كلشي!'))return;if(!confirm('تأكيد أخير؟'))return;['sam_products','sam_sales','sam_suppliers','sam_settings'].forEach(k=>localStorage.removeItem(k));alert('تمسح كلشي ✅');location.href='../index.html';}
+</script></body></html>
