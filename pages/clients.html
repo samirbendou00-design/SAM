@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الكليان - SAM</title>
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<div class="topbar">👥 الكليان <span>SAM</span></div>
+<div class="container">
+<span class="back" onclick="backHome()">⬅ رجوع للرئيسية</span>
+<div class="card"><h3>➕ زيد كليان جديد</h3>
+<input id="name" placeholder="سمية الكليان">
+<input id="phone" placeholder="التيليفون - مثلا 06...">
+<button class="btn" onclick="addC()">زيد الكليان</button></div>
+<div class="card"><h3>الكليان و الكريدي</h3><div id="list"></div></div>
+</div>
+<script src="../js/app.js"></script>
+<script>
+function render(){
+if(clients.length===0){document.getElementById('list').innerHTML='ما كاين تا كليان باقي';return;}
+let html='<table><tr><th>الكليان</th><th>التيليفون</th><th>كيتسال</th><th></th></tr>';
+clients.forEach((c,i)=>{
+let debtStyle=c.debt>0?'style="color:#ff6b6b;font-weight:900"':'';
+html+='<tr><td>'+c.name+'</td><td>'+(c.phone||'-')+'</td><td '+debtStyle+'>'+format(c.debt||0)+'</td><td><button onclick="payDebt('+i+')">خلص ✅</button></td></tr>';
+});
+html+='</table><p style="margin-top:10px">المجموع اللي كيتسالك: <b style="color:#ff6b00">'+format(clients.reduce((a,c)=>a+(c.debt||0),0))+'</b></p>';
+document.getElementById('list').innerHTML=html;
+}
+function addC(){
+let n=document.getElementById('name').value.trim(), ph=document.getElementById('phone').value.trim();
+if(!n){alert('كتب سمية الكليان');return;}
+if(clients.find(c=>c.name===n)){alert('هاد الكليان كاين دجا');return;}
+clients.push({name:n,phone:ph,debt:0}); saveAll(); render();
+document.getElementById('name').value='';document.getElementById('phone').value='';
+}
+function payDebt(i){
+let amt=+prompt('شحال خلصك '+clients[i].name+' ؟');
+if(!amt||amt<=0) return;
+clients[i].debt=Math.max(0,clients[i].debt-amt); saveAll(); render(); alert('مزيان، بقى كيتسالو '+format(clients[i].debt));
+}
+render();
+</script>
+</body>
+</html>
