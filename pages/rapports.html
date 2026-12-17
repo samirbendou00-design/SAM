@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>التقارير - SAM</title>
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<div class="topbar">📊 التقارير <span>SAM</span></div>
+<div class="container">
+<span class="back" onclick="backHome()">⬅ رجوع للرئيسية</span>
+<div class="card"><h3>💰 مبيعات اليوم</h3><div class="big" id="today">0 DH</div></div>
+<div class="card"><h3>📅 مبيعات الشهر</h3><div class="big" id="month">0 DH</div></div>
+<div class="card"><h3>👥 الكريدي اللي كيتسالك عند الكليان</h3><div class="big" id="debtC">0 DH</div></div>
+<div class="card"><h3>🚚 الدين اللي عليك للمزودين</h3><div class="big" id="debtS">0 DH</div></div>
+<div class="card"><h3>📦 عدد السلع فالمخزن</h3><div class="big" id="count">0</div></div>
+</div>
+<script src="../js/app.js"></script>
+<script>
+let today=new Date().toISOString().slice(0,10);
+let month=new Date().toISOString().slice(0,7);
+let tToday=sales.filter(s=>s.date===today).reduce((a,s)=>a+s.total,0);
+let tMonth=sales.filter(s=>s.date.startsWith(month)).reduce((a,s)=>a+s.total,0);
+let debtC=clients.reduce((a,c)=>a+(c.debt||0),0);
+let suppliers=JSON.parse(localStorage.getItem('sam_suppliers')||'[]');
+let debtS=suppliers.reduce((a,s)=>a+(s.debt||0),0);
+document.getElementById('today').innerText=format(tToday);
+document.getElementById('month').innerText=format(tMonth);
+document.getElementById('debtC').innerText=format(debtC);
+document.getElementById('debtS').innerText=format(debtS);
+document.getElementById('count').innerText=products.length+' سلعة';
+</script>
+</body>
+</html>
