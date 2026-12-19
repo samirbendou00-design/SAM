@@ -5,7 +5,30 @@
 <h3 style="margin:16px 0 10px">السلع</h3><div id="list"></div></div>
 <div class="bottom"><div class="active">🏠<br>الرئيسية</div><div onclick="location.href='pages/stock.html'">📦<br>المخزون</div><div onclick="location.href='pages/ventes.html'">🧾<br>المبيعات</div><div onclick="location.href='pages/clients.html'">👥<br>العملاء</div><div onclick="location.href='pages/fournisseurs.html'">🚚<br>المزودين</div><div onclick="location.href='pages/rapports.html'">📊<br>التقارير</div><div onclick="location.href='pages/parametres.html'">⚙️<br>الإعدادات</div></div>
 <script>
-let products=JSON.parse(localStorage.getItem('sam_products')||'[]');let sales=JSON.parse(localStorage.getItem('sam_sales')||'[]');
-function render(){let lowLimit=Number(JSON.parse(localStorage.getItem('sam_settings')||'{}').lowLimit||5);let today=new Date().toISOString().slice(0,10);let ts=sales.filter(s=>s.date===today);let credit=sales.filter(s=>s.type==='credit'&&!s.paid).reduce((a,s)=>a+Number(s.total),0);document.getElementById('today').textContent=ts.reduce((a,s)=>a+Number(s.total),0)+' DH';document.getElementById('credit').textContent=credit+' DH';document.getElementById('low').textContent=products.filter(p=>Number(p.qty)<=lowLimit).length;document.getElementById('count').textContent=products.length;let q=document.getElementById('search').value||'';let list=products.filter(p=>p.name.includes(q));document.getElementById('list').innerHTML=list.length?list.map(p=>`<div class="prod"><div style="flex:1"><b>${p.name}</b><br><span>${p.cat} - ${p.price} DH</span></div><span class="stock-badge ${Number(p.qty)<=lowLimit?'stock-low':''}">${p.qty}</span></div>`).join(''):'<p style="text-align:center;color:#888">ما كاين تا سلعة - دخل للمخزون و زيد</p>';}
+let products=JSON.parse(localStorage.getItem('sam_products')||'[]');
+let sales=JSON.parse(localStorage.getItem('sam_sales')||'[]');
+let clients=JSON.parse(localStorage.getItem('sam_clients')||'[]');
+function isCredit(s){return s.pay==='credit'||s.type==='credit';}
+function render(){
+let lowLimit=Number(JSON.parse(localStorage.getItem('sam_settings')||'{}').lowLimit||5);
+// مبيعات اليوم - كيقرا بجوج الشكال ديال التاريخ
+let todayStr=new Date().toLocaleDateString('ar-MA');
+let todayISO=new Date().toISOString().slice(0,10);
+let todayTotal=0;
+sales.forEach(s=>{
+  if(s.date && (s.date.includes(todayStr) || s.date.includes(todayISO))) todayTotal+=Number(s.total||0);
+});
+document.getElementById('today').textContent=todayTotal+' DH';
+// الكريدي - من المبيعات + من الكليان
+let credit=0;
+sales.forEach(s=>{if(isCredit(s)&&!s.paid) credit+=Number(s.total||0);});
+clients.forEach(c=>{credit+=Number(c.debt||0);});
+document.getElementById('credit').textContent=credit+' DH';
+document.getElementById('low').textContent=products.filter(p=>Number(p.qty)<=lowLimit).length;
+document.getElementById('count').textContent=products.length;
+let q=document.getElementById('search').value||'';
+let list=products.filter(p=>p.name.includes(q));
+document.getElementById('list').innerHTML=list.length?list.map(p=>`<div class="prod"><div style="flex:1"><b>${p.name}</b><br><span>${p.cat} - ${p.price} DH</span></div><span class="stock-badge ${Number(p.qty)<=lowLimit?'stock-low':''}">${p.qty}</span></div>`).join(''):'<p style="text-align:center;color:#888">ما كاين تا سلعة - دخل للمخزون و زيد</p>';
+}
 document.getElementById('search').oninput=render;render();
 </script></body></html>
