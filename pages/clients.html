@@ -1,34 +1,30 @@
 <!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>العملاء - SAM</title><link rel="stylesheet" href="../css/style.css"></head><body>
 <div class="header"><div class="header-top"><div><h1>العملاء 👥</h1><p>SAM - تازناخت</p></div><div class="lang" onclick="location.href='../index.html'">🏠</div></div></div>
-<div class="container"><span class="back" onclick="location.href='../index.html'">← رجع للرئيسية</span><div class="card"><small>مجموع الكريدي عند الكليان</small><div class="num red" id="totalCredit">0 DH</div></div><h3 style="margin:18px 0 10px">شكون كيتسالك؟</h3><div id="list"></div></div>
+<div class="container"><span class="back" onclick="location.href='../index.html'">← رجع للرئيسية</span><div class="card"><small>مجموع الكريدي عند الكليان</small><div class="num red" id="totalCredit">0 DH</div></div><h3 style="margin:18px 0 10px">شكون كيتسالك؟</h3><div id="list"></div><h3 style="margin:18px 0 10px">آخر الخلاصات 💵</h3><div id="payList"></div></div>
 <div class="bottom"><div onclick="location.href='../index.html'">🏠<br>الرئيسية</div><div onclick="location.href='stock.html'">📦<br>المخزون</div><div onclick="location.href='ventes.html'">🧾<br>المبيعات</div><div class="active">👥<br>العملاء</div><div onclick="location.href='fournisseurs.html'">🚚<br>المزودين</div><div onclick="location.href='rapports.html'">📊<br>التقارير</div><div onclick="location.href='parametres.html'">⚙️<br>الإعدادات</div></div>
 <script>
 let sales=JSON.parse(localStorage.getItem('sam_sales')||'[]');
 let clients=JSON.parse(localStorage.getItem('sam_clients')||'[]');
-function isCredit(s){return s.pay==='credit' || s.type==='credit';}
+let payments=JSON.parse(localStorage.getItem('sam_payments')||'[]');
+function isCredit(s){return s.pay==='credit'||s.type==='credit';}
+function getDebt(name){let d=0;sales.forEach(s=>{if(s.client===name&&isCredit(s)&&!s.paid)d+=Number(s.total);});let c=clients.find(x=>x.name===name);if(c)d+=Number(c.debt||0);return d;}
 function render(){
-let groups={};
-// 1. من المبيعات كريدي
-sales.forEach(s=>{if(isCredit(s) && !s.paid){groups[s.client]=(groups[s.client]||0)+Number(s.total);}});
-// 2. من العملاء القدام
-clients.forEach(c=>{if(Number(c.debt)>0){groups[c.name]=(groups[c.name]||0)+Number(c.debt);}});
-let total=Object.values(groups).reduce((a,b)=>a+b,0);
+let allNames={};sales.forEach(s=>{if(isCredit(s))allNames[s.client]=true;});clients.forEach(c=>allNames[c.name]=true);
+let names=Object.keys(allNames).filter(n=>getDebt(n)>0);
+let total=names.reduce((a,n)=>a+getDebt(n),0);
 document.getElementById('totalCredit').textContent=total+' DH';
-let names=Object.keys(groups);
-document.getElementById('list').innerHTML=names.length?names.map((name,idx)=>`<div class="prod"><div style="flex:1"><b>${name}</b><br><span>كيتسالك</span></div><b class="red">${groups[name]} DH</b><br><button class="btn" style="width:auto;padding:8px 14px;margin:0" onclick="pay('${name}')">خلص ✅</button></div>`).join(''):'<p style="text-align:center;color:#888">ما كاين تا واحد كيتسالك ✅</p>';
-window._names=names;
+document.getElementById('list').innerHTML=names.length?names.map(n=>{let d=getDebt(n);return `<div class="prod"><div style="flex:1"><b>${n}</b><br><span>باقي عليه: ${d} DH ⏳</span><br><span style="font-size:12px;color:#666">خلص من قبل: ${payments.filter(p=>p.client===n).reduce((a,p)=>a+Number(p.amount),0)} DH</span></div><b class="red">${d} DH</b><br><button class="btn" style="width:auto;padding:8px 14px;margin:0" onclick="pay('${n}')">خلص 💵</button></div>`;}).join(''):'<p style="text-align:center;color:#888">ما كاين تا واحد كيتسالك ✅</p>';
+document.getElementById('payList').innerHTML=payments.length?payments.slice(0,10).map(p=>`<div class="prod"><div style="flex:1"><b>${p.client}</b><br><span>${p.date}</span></div><b style="color:green">+${p.amount} DH خلص ✅</b></div>`).join(''):'<p style="text-align:center;color:#888">ما كاين تا خلاص</p>';
 }
 function pay(name){
-let amt=Number(prompt('شحال خلص '+name+' ؟',''));
-if(!amt) return;
+let debt=getDebt(name);let amt=Number(prompt('شحال خلص '+name+' ؟ باقي عليه '+debt+' DH',''));
+if(!amt||amt<=0)return;if(amt>debt)amt=debt;
 let remaining=amt;
-// نقص من المبيعات كريدي
-sales.forEach(s=>{if(s.client===name && isCredit(s) && !s.paid && remaining>0){if(Number(s.total)<=remaining){remaining-=Number(s.total);s.paid=true;}else{s.total=Number(s.total)-remaining;s.paid=false;remaining=0;}}});
-// نقص من العملاء
-let c=clients.find(x=>x.name===name); if(c){c.debt=Math.max(0,Number(c.debt)-amt);}
-localStorage.setItem('sam_sales',JSON.stringify(sales));
-localStorage.setItem('sam_clients',JSON.stringify(clients));
-render(); alert(name+' خلص '+amt+' DH ✅');
+sales.forEach(s=>{if(s.client===name&&isCredit(s)&&!s.paid&&remaining>0){if(Number(s.total)<=remaining){remaining-=Number(s.total);s.paid=true;}else{s.total=Number(s.total)-remaining;remaining=0;}});
+let c=clients.find(x=>x.name===name);if(c&&remaining>0){c.debt=Math.max(0,Number(c.debt)-remaining);remaining=0;}
+payments.unshift({client:name,amount:amt,date:new Date().toLocaleString('ar-MA')});
+localStorage.setItem('sam_sales',JSON.stringify(sales));localStorage.setItem('sam_clients',JSON.stringify(clients));localStorage.setItem('sam_payments',JSON.stringify(payments));
+render();alert(name+' خلص '+amt+' DH ✅ - بقا عليه '+(debt-amt)+' DH');
 }
 render();
 </script></body></html>
