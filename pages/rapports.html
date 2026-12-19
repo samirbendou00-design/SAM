@@ -1,17 +1,29 @@
 <!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>التقارير - SAM</title><link rel="stylesheet" href="../css/style.css"></head><body>
 <div class="header"><div class="header-top"><div><h1>التقارير 📊</h1><p>SAM - تازناخت</p></div><div class="lang" onclick="location.href='../index.html'">🏠</div></div></div>
 <div class="container"><span class="back" onclick="location.href='../index.html'">← رجع للرئيسية</span>
-<div class="grid2"><div class="card"><small>مبيعات اليوم</small><div class="num green" id="today">0 DH</div></div><div class="card"><small>مبيعات الشهر</small><div class="num green" id="month">0 DH</div></div><div class="card"><small>الربح ديال الشهر - بصح</small><div class="num" id="profit">0 DH</div></div><div class="card"><small>عدد البيعات</small><div class="num" id="count">0</div></div></div>
-<h3 style="margin:18px 0 10px">🧮 حاسبة الشانطي</h3><div class="card"><input id="m2" type="number" placeholder="شحال من متر؟ مثال: 100"><button class="btn" onclick="calcChantier()">حسب ليا</button><div id="chantier" style="margin-top:12px"></div></div>
-<h3 style="margin:18px 0 10px">كل المبيعات - قلب على أي بيعة قديمة</h3><div class="search">🔍 <input id="searchSales" placeholder="كتب سميت السلعة ولا الكليان..."></div><div id="list" style="margin-top:12px"></div></div>
+<div class="card"><small>مبيعات اليوم</small><div class="num" id="today">0 DH</div></div>
+<div class="card"><small>مبيعات كاملة</small><div class="num" id="all">0 DH</div></div>
+<div class="card"><small>كاش 💵</small><div class="num" id="cash">0 DH</div></div>
+<div class="card"><small>كريدي ⏳</small><div class="num red" id="credit">0 DH</div></div>
+<div class="card"><small>تخلص من الكريدي 💵</small><div class="num" style="color:green" id="paid">0 DH</div></div>
+<h3 style="margin:16px 0 10px">السلع الأكثر بيعا</h3><div id="top"></div></div>
 <div class="bottom"><div onclick="location.href='../index.html'">🏠<br>الرئيسية</div><div onclick="location.href='stock.html'">📦<br>المخزون</div><div onclick="location.href='ventes.html'">🧾<br>المبيعات</div><div onclick="location.href='clients.html'">👥<br>العملاء</div><div onclick="location.href='fournisseurs.html'">🚚<br>المزودين</div><div class="active">📊<br>التقارير</div><div onclick="location.href='parametres.html'">⚙️<br>الإعدادات</div></div>
 <script>
-let sales=JSON.parse(localStorage.getItem('sam_sales')||'[]');let products=JSON.parse(localStorage.getItem('sam_products')||'[]');let today=new Date().toISOString().slice(0,10);let thisMonth=today.slice(0,7);
-let todaySales=sales.filter(s=>s.date===today);let monthSales=sales.filter(s=>s.date.slice(0,7)===thisMonth);
-document.getElementById('today').textContent=todaySales.reduce((a,s)=>a+Number(s.total),0)+' DH';document.getElementById('month').textContent=monthSales.reduce((a,s)=>a+Number(s.total),0)+' DH';document.getElementById('count').textContent=monthSales.length;
-let profit=monthSales.reduce((a,s)=>a+(Number(s.total)-(Number(s.buy||0)*Number(s.qty))),0);document.getElementById('profit').textContent=profit+' DH';
-function renderList(){let q=(document.getElementById('searchSales').value||'').toLowerCase();let list=sales.filter(s=>(s.product+' '+s.client+' '+s.date).toLowerCase().includes(q));document.getElementById('list').innerHTML=list.length?list.slice().reverse().map(s=>`<div class="prod"><div style="flex:1"><b>${s.product} x ${s.qty}</b><br><span>${s.client} - ${s.date} - ${s.type==='credit'?'كريدي':'كاش'}</span></div><b class="green">${s.total} DH</b></div>`).join(''):'<p style="text-align:center;color:#888">ما لقيت والو</p>';}
-document.getElementById('searchSales').oninput=renderList;renderList();
-function getPrice(n){let p=products.find(x=>x.name.toLowerCase().includes(n));return p?Number(p.price):0;}
-function calcChantier(){let m2=Number(document.getElementById('m2').value||0);if(m2<=0){alert('كتب شحال من متر');return;}let ciment=Math.ceil(m2*0.8);let fer=Math.ceil(m2*1.2);let sable=Math.ceil(m2*0.05);let pC=getPrice('ciment')||85;let pF=getPrice('fer')||12;let pS=getPrice('sable')||200;let total=ciment*pC+fer*pF+sable*pS;document.getElementById('chantier').innerHTML=`<b>لـ ${m2} متر خاصك:</b><br>🧱 Ciment: ${ciment} خنشة x ${pC} = ${ciment*pC} DH<br>🔩 Fer: ${fer} Kg x ${pF} = ${fer*pF} DH<br>🏖️ Sable: ${sable} m3 x ${pS} = ${sable*pS} DH<br><br><div class="num green">المجموع: ${total} DH</div>`;}
+let sales=JSON.parse(localStorage.getItem('sam_sales')||'[]');
+let payments=JSON.parse(localStorage.getItem('sam_payments')||'[]');
+let today=new Date().toLocaleDateString('ar-MA');
+let todayTotal=0,all=0,cash=0,credit=0;let map={};
+sales.forEach(s=>{
+let t=Number(s.total||0);all+=t;if(s.date&&s.date.includes(today))todayTotal+=t;
+if(s.pay==='credit'||s.type==='credit')credit+=t;else cash+=t;
+if(s.name!=='خلاص كريدي'){map[s.name]=(map[s.name]||0)+Number(s.qty||0);}
+});
+let paid=payments.reduce((a,p)=>a+Number(p.amount||0),0);
+document.getElementById('today').textContent=todayTotal+' DH';
+document.getElementById('all').textContent=all+' DH';
+document.getElementById('cash').textContent=cash+' DH';
+document.getElementById('credit').textContent=credit+' DH';
+document.getElementById('paid').textContent=paid+' DH';
+let top=Object.entries(map).sort((a,b)=>b[1]-a[1]).slice(0,5);
+document.getElementById('top').innerHTML=top.length?top.map(x=>`<div class="prod"><b>${x[0]}</b><span>${x[1]} بيعة</span></div>`).join(''):'<p style="text-align:center;color:#888">ما كاين تا بيع</p>';
 </script></body></html>
